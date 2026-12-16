@@ -247,7 +247,7 @@
       padding-top: 12px;
     }
 
-    /* 連接中與抽選結果 */
+    /* 連接中、抽選中與抽選結果 */
     .connecting-box {
       text-align: center;
       padding: 100px 20px;
@@ -267,11 +267,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .lottery-result-box {
-      text-align: center;
-      padding: 70px 20px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #1e293b;
+      padding: 50px 30px;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 10px;
@@ -318,7 +314,7 @@
   <!-- 1. 實驗說明頁面 -->
   <div id="page-consent" class="page-container">
     <div class="exact-text">研究說明與知情同意
-這是一個觀察人們與不同類型的 AI 針對特定主題進行學習探索的研究，包含學習作業、測驗作業與問卷，總共耗時約50~60分鐘。
+這是一個觀察人們與不同類型的 AI 針對特定主題進行學習探索的研究，包含學習作業、測驗作業與問卷，總共耗時約30~40分鐘。
 報酬依作業結果以抽獎發放，規則於後續實驗中說明。
 風險：參與本研究沒有已知的風險。
 資料處理：你的作答僅以代碼儲存，並用於研究分析。聯絡方式僅用於通知中獎，並與作答資料分開存放。
@@ -449,10 +445,18 @@
     </div>
   </div>
 
+  <!-- 5-1. 抽選中頁面（僅 EX-H / EX-L 顯示，3秒後跳轉） -->
+  <div id="page-lottery-loading" class="page-container hidden">
+    <div class="connecting-box">
+      <div class="spinner"></div>
+      <div>正在抽選您將分配到的AI模型…</div>
+    </div>
+  </div>
+
   <!-- 5-2. 抽選結果頁面（僅 EX-H / EX-L 顯示） -->
   <div id="page-lottery-result" class="page-container hidden">
     <div class="lottery-result-box">
-      <div id="lottery-result-text" class="exact-text" style="font-size: 24px; font-weight: bold;"></div>
+      <div id="lottery-result-text" class="exact-text" style="font-size: 18px; font-weight: bold;"></div>
     </div>
     <div class="bottom-right-actions">
       <button class="btn btn-primary" onclick="goToPretest1()">了解，進入任務前測</button>
@@ -538,8 +542,21 @@
     </div>
   </div>
 
-  <!-- 12. 後測頁面二 -->
+  <!-- 12. 後測頁面二（含年齡、生理性別、使用頻率等 4 題李克特量表） -->
   <div id="page-posttest-2" class="page-container hidden">
+    <div class="form-row">
+      <label for="input-age">你的年齡是</label>
+      <input type="number" id="input-age" min="1" max="120" placeholder="請輸入年齡（數字）" oninput="checkPosttest2()" />
+    </div>
+    <div class="form-row" style="margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
+      <label for="select-gender">你的生理性別是</label>
+      <select id="select-gender" onchange="checkPosttest2()">
+        <option value="">-- 請選擇 --</option>
+        <option value="男">男</option>
+        <option value="女">女</option>
+      </select>
+    </div>
+
     <div id="posttest-2-questions"></div>
     <div class="bottom-right-actions">
       <button id="btn-posttest-2-next" class="btn btn-primary" disabled onclick="submitPosttest2()">下一頁</button>
@@ -560,7 +577,7 @@
   <!-- 14. 實驗結束頁面 -->
   <div id="page-end" class="page-container hidden">
     <div id="upload-status" style="text-align: center; color: #2563eb; margin-bottom: 12px; font-weight: bold;">正在儲存實驗資料，請稍候...</div>
-    <div class="exact-text" style="text-align: center; padding: 50px 0; font-size: 18px;">感謝您的參與，現在可關閉此頁面。</div>
+    <div class="exact-text" style="text-align: center; padding: 50px 0; font-size: 18px;">感謝您的參與，稍候資料儲存完成後即可關閉此頁面。</div>
   </div>
 
   <script>
@@ -601,7 +618,10 @@
       postAmotivation: 0,
       postInterest: 0,
       postMood: 0,
-      postReuseIntention: 0
+      postReuseIntention: 0,
+      age: "",
+      gender: "",
+      aiFrequency: 0
     };
 
     const exploredFlags = new Array(10).fill(false);
@@ -637,7 +657,7 @@
 - 配菜差異：傳統派通常只放一片黃色醃蘿蔔（或嫩薑片）解膩；部分店家則會搭配酸菜或筍乾。
 - 米飯煮法：厲害的店家會刻意將白飯煮得粒粒分明、偏硬一些，淋上熱雞油與醬汁後才不會變得軟爛。
 
-又學到了更多！接著讓我們看看講義的下一個問題吧！`;
+又學到了更多！`;
 
     // ==========================================
     // 3. 兩大主題完整資料庫（H：鴞鸚鵡 / L：天鵝絨蟲）
@@ -1129,14 +1149,13 @@
     }
 
     // ==========================================
-    // 7. 操弄頁面與抽選結果頁面（依四組動態渲染）
+    // 7. 操弄頁面、抽選中頁面與抽選結果頁面
     // ==========================================
     function enterManipulationPage() {
       const textEl = document.getElementById("manipulation-text");
       const topicName = currentDataset.topicTitle;
 
       if (!isExtrinsicGroup) {
-        // IN-H 與 IN-L 操弄文本
         textEl.textContent = `本研究使用的 AI 模型有三種：
 模型A：回覆生成速度最快
 模型B：回覆生成速度最慢（約是模型AI所需時間的2倍），但整體解說在邏輯及概念上的編排整合更順暢易懂
@@ -1148,7 +1167,6 @@
         document.getElementById("manipulation-in-controls").classList.remove("hidden");
         document.getElementById("manipulation-ex-controls").classList.add("hidden");
       } else {
-        // EX-H 與 EX-L 操弄文本
         textEl.textContent = `本研究使用的 AI 模型有三種：
 模型A：回覆生成速度最快
 模型B：回覆生成速度最慢（約是模型AI所需時間的2倍），但整體解說在邏輯及概念上的編排整合更順暢易懂
@@ -1200,9 +1218,19 @@
       expData.modelRanking = `1:${r1} > 2:${r2} > 3:${r3}`;
       expData.selectedModel = r3;
 
-      // 顯示抽選結果頁面（依最低順位顯示對應文字）
-      document.getElementById("lottery-result-text").textContent = `你被分配到使用的是${r3}`;
-      goToPage("page-lottery-result");
+      const topicName = currentDataset.topicTitle;
+      const modelDescriptions = {
+        "模型A": `你被分配到使用的是模型A，回覆生成速度最快的模型，你們將一起探索主題：「${topicName}」`,
+        "模型B": `你被分配到使用的是模型B，回覆生成速度最慢（約是模型AI所需時間的2倍），但整體解說在邏輯及概念上的編排整合更順暢易懂，你們將一起探索主題：「${topicName}」`,
+        "模型C": `你被分配到使用的是模型C，回覆生成速度中等（約是模型AI所需時間的1.5倍），在解說生成時間與解說內容的易懂性也介於 A 與 B 之間，你們將一起探索主題：「${topicName}」`
+      };
+
+      // 先跳轉至「抽選中頁面」，3秒後自動跳轉至「抽選結果頁面」
+      goToPage("page-lottery-loading");
+      setTimeout(() => {
+        document.getElementById("lottery-result-text").textContent = modelDescriptions[r3];
+        goToPage("page-lottery-result");
+      }, 3000);
     }
 
     function goToPretest1() {
@@ -1448,7 +1476,7 @@
     }
 
     // ==========================================
-    // 11. 後測頁面一 & 後測頁面二
+    // 11. 後測頁面一 & 後測頁面二（含年齡、性別、使用頻率）
     // ==========================================
     function checkPosttest1() { checkAllAnswered("post_m", 16, "btn-posttest-1-next"); }
     function submitPosttest1() {
@@ -1459,6 +1487,7 @@
       expData.postAmotivation = avg([v[3], v[7], v[11], v[15]]);
 
       const post2Items = [
+        "你的AI使用頻率為何？（1 分：從未使用過，2 分：半年內 1 次以下，3 分：每月 1～3 次，4 分：每週 1～2 次，5 分：每週 3～5 次， 6 分：每天 1 次左右，7 分：頻繁／每天多次）",
         "你對剛才探索的主題多有興趣？（越高代表越有興趣）",
         "你目前的心情如何？（越高代表心情越好）",
         "你後續有多大的程度會想再使用此AI模型進行學習探索？（越高代表越想）"
@@ -1467,12 +1496,28 @@
       goToPage("page-posttest-2");
     }
 
-    function checkPosttest2() { checkAllAnswered("post_2", 3, "btn-posttest-2-next"); }
+    function checkPosttest2() {
+      const ageVal = document.getElementById("input-age").value.trim();
+      const genderVal = document.getElementById("select-gender").value;
+      let likertDone = true;
+      for (let i = 0; i < 4; i++) {
+        if (!document.querySelector(`input[name="post_2_${i}"]:checked`)) {
+          likertDone = false;
+          break;
+        }
+      }
+      document.getElementById("btn-posttest-2-next").disabled = !(ageVal !== "" && genderVal !== "" && likertDone);
+    }
+
     function submitPosttest2() {
-      const v = getLikertValues("post_2", 3);
-      expData.postInterest = v[0];
-      expData.postMood = v[1];
-      expData.postReuseIntention = v[2];
+      expData.age = document.getElementById("input-age").value.trim();
+      expData.gender = document.getElementById("select-gender").value;
+
+      const v = getLikertValues("post_2", 4);
+      expData.aiFrequency = v[0];
+      expData.postInterest = v[1];
+      expData.postMood = v[2];
+      expData.postReuseIntention = v[3];
 
       const hasExploredAny = exploredFlags.some(Boolean);
       if (hasExploredAny) {
