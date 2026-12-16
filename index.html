@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 學習探索心理學實驗</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+    body { margin: 0; padding: 0; background-color: #f4f6f9; color: #222; line-height: 1.6; }
+    .hidden { display: none !important; }
+    
+    .page-container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    .exact-text {
+      white-space: pre-wrap;
+      font-size: 16px;
+      line-height: 1.75;
+      color: #2c3e50;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn:disabled {
+      background-color: #bdc3c7 !important;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .btn-primary { background-color: #2563eb; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background-color: #1d4ed8; }
+    .btn-secondary { background-color: #64748b; color: #fff; }
+    .btn-secondary:hover:not(:disabled) { background-color: #475569; }
+    .btn-copy {
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+    .btn-copy:hover { background: #cbd5e1; }
+
+    .bottom-right-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 30px;
+      gap: 12px;
+    }
+    .center-actions {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 35px;
+    }
+
+    .form-row { margin-bottom: 16px; font-size: 16px; display: flex; align-items: center; }
+    .form-row label { min-width: 170px; font-weight: 600; }
+    .form-row input, .form-row select {
+      padding: 8px 12px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 280px;
+    }
+
+    .likert-item {
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .likert-question { font-weight: 600; margin-bottom: 10px; }
+    .likert-options {
+      display: flex;
+      justify-content: space-between;
+      max-width: 650px;
+      gap: 8px;
+    }
+    .likert-options label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      flex: 1;
+    }
+    .likert-options label:hover { background: #eff6ff; border-color: #93c5fd; }
+
+    /* 三欄式學習階段版面 */
+    .learning-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px;
+      background: #eef2f6;
+    }
+    .three-columns {
+      display: flex;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .col-box {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .col-left { flex: 0.9; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .col-mid { flex: 1.25; }
+    .col-right { flex: 1.35; padding: 0; overflow: hidden; }
+
+    .handout-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #1e3a8a;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .handout-q-block {
+      margin-bottom: 18px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .handout-q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .handout-textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      resize: vertical;
+      font-size: 14px;
+    }
+
+    /* AI 聊天室介面 */
+    .chat-header {
+      padding: 12px 18px;
+      background: #1e293b;
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f1f5f9;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-user { align-self: flex-end; align-items: flex-end; }
+    .msg-ai { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+    .msg-user .bubble {
+      background: #2563eb;
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+    .msg-ai .bubble {
+      background: #fff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .ai-actions {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-explore {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-explore:hover { background: #d1fae5; }
+    .btn-explore.explored {
+      background: #e2e8f0;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .chat-input-area {
+      display: flex;
+      padding: 12px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+      gap: 8px;
+    }
+    .chat-input-area input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .learning-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 12px;
+    }
+
+    /* 連接中與抽選結果 */
+    .connecting-box {
+      text-align: center;
+      padding: 100px 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .lottery-result-box {
+      text-align: center;
+      padding: 70px 20px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    /* 測驗與倒數計時 */
+    .timer-badge {
+      position: sticky;
+      top: 16px;
+      float: right;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      z-index: 10;
+    }
+    .mcq-item {
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      clear: both;
+    }
+    .mcq-title { font-weight: bold; margin-bottom: 12px; }
+    .mcq-option {
+      display: block;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mcq-option:hover { background: #eff6ff; }
+    .error-hint { color: #dc2626; font-size: 14px; margin-top: 8px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 實驗說明頁面 -->
+  <div id="page-consent" class="page-container">
+    <div class="exact-text">研究說明與知情同意
+這是一個觀察人們與不同類型的 AI 針對特定主題進行學習探索的研究，包含學習作業、測驗作業與問卷，總共耗時約50~60分鐘。
+報酬依作業結果以抽獎發放，規則於後續實驗中說明。
+風險：參與本研究沒有已知的風險。
+資料處理：你的作答僅以代碼儲存，並用於研究分析。聯絡方式僅用於通知中獎，並與作答資料分開存放。
+自願參與：完成所有實驗者才可獲得抽獎機會，但你可以在任何時間點隨時退出，不需說明理由，也不會產生任何負面後果。
+聯絡人：張宸華 r14227119@ntu.edu.tw</div>
+    <div class="center-actions">
+      <button class="btn btn-primary" onclick="goToPage('page-instruction')">我同意參加研究</button>
+      <button class="btn btn-secondary" onclick="goToPage('page-disagree')">我不同意參加研究</button>
+    </div>
+  </div>
+
+  <!-- 2. 不同意頁面 -->
+  <div id="page-disagree" class="page-container hidden">
+    <div class="exact-text" style="text-align: center; padding: 60px 0; font-size: 18px;">感謝你撥冗閱讀，現在可關閉此頁面</div>
+  </div>
+
+  <!-- 3. 指導語頁面 -->
+  <div id="page-instruction" class="page-container hidden">
+    <div class="form-row">
+      <label for="input-participant-id">請輸入受試者代號</label>
+      <input type="text" id="input-participant-id" placeholder="請輸入代號" />
+    </div>
+    <div class="form-row" style="margin-bottom: 28px;">
+      <label for="input-participant-email">請輸入電子郵件</label>
+      <input type="email" id="input-participant-email" placeholder="example@email.com" />
+    </div>
+
+    <div class="exact-text">本研究想觀察人們與不同類型的 AI 針對特定主題進行學習探索的過程。具體任務會分為「學習階段」與「測驗階段」：
+ 
+學習階段：你會分配到一張關於探索主題的學習講義，上面有 10 個關於此主題你能與 AI 探索的問題，請依序複製講義上的每一個問題給 AI ，AI會針對給定的問題進行解說，並提供與問題相關的、額外的探索建議。請你閱讀 AI 提供的解說並逐題回答講義上的問題，過程中若 AI 提供的探索建議引起了你的興趣，也可以自由選擇是否查看。當講義上的所有問題填寫完畢，即可接著前往測驗階段。你也可以選擇在此階段多逗留一會兒，對 AI 提供的解說稍作熟讀後再行前往。
+ 
+測驗階段：你需在10分鐘內回答10 題四選一的單選題，範圍出自於 AI 針對各個講義問題所給予的解說，不會包含探索建議的內容。成績越高越有機會在後續的抽獎中中獎。請勿在作答過程中使用外部瀏覽器或其他AI工具查詢答案，或在學習階段時抄寫內容作為小抄使用。</div>
+
+    <div class="bottom-right-actions">
+      <button class="btn btn-primary" onclick="saveParticipantInfoAndNext()">開始學習階段練習</button>
+    </div>
+  </div>
+
+  <!-- 4. 練習頁面 -->
+  <div id="page-practice" class="learning-wrapper hidden">
+    <div class="three-columns">
+      <div class="col-box col-left">
+        <div class="exact-text">1.請「直接複製」學習講義上的題目輸入給AI。
+2.根據AI 的解說依序填寫講義上的題目。
+3.若 AI 提供的探索建議引起了你的興趣，也可以自由選擇是否查看。
+4.當講義上的所有問題填寫完畢，即可結束學習並接著前往測驗階段。你也可以選擇在學習階段多逗留一會兒，對 AI 提供的解說稍作熟讀後再行前往。
+5.後續測驗階段的題目範圍僅會出自 AI 針對各個講義問題所給予的解說，不會包含額外探索建議的內容。</div>
+      </div>
+
+      <div class="col-box col-mid">
+        <div class="handout-title">學習講義~嘉義美食火雞肉飯</div>
+        <div class="handout-q-block">
+          <div class="handout-q-header">
+            <span>嘉義火雞肉飯的由來是？</span>
+            <button class="btn-copy" onclick="copyText('嘉義火雞肉飯的由來是？', this)">複製問題</button>
+          </div>
+          <textarea id="practice-answer" class="handout-textarea" placeholder="請根據 AI 的解說在此填寫答案..." oninput="checkPracticeComplete()"></textarea>
+        </div>
+      </div>
+
+      <div class="col-box col-right">
+        <div class="chat-header">AI 學習夥伴（練習模式）</div>
+        <div id="practice-chat-messages" class="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="practice-chat-input" placeholder="請貼上或輸入講義問題..." onkeydown="if(event.key==='Enter') sendPracticeChat()" />
+          <button class="btn btn-primary" onclick="sendPracticeChat()">發送</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="learning-footer">
+      <button id="btn-finish-practice" class="btn btn-primary" disabled onclick="enterManipulationPage()">學習結束（練習階段完成）</button>
+    </div>
+  </div>
+
+  <!-- 5. 操弄頁面（依組別動態呈現 IN 或 EX 介面） -->
+  <div id="page-manipulation" class="page-container hidden">
+    <div id="manipulation-text" class="exact-text"></div>
+
+    <!-- IN 組別（IN-H / IN-L）自由選擇介面 -->
+    <div id="manipulation-in-controls" class="hidden" style="margin-top: 24px;">
+      <div class="form-row">
+        <label for="select-ai-model">我想選擇使用的是模型：</label>
+        <select id="select-ai-model">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+        </select>
+      </div>
+      <div class="bottom-right-actions">
+        <button class="btn btn-primary" onclick="submitInManipulation()">進入任務前測</button>
+      </div>
+    </div>
+
+    <!-- EX 組別（EX-H / EX-L）順位排名介面 -->
+    <div id="manipulation-ex-controls" class="hidden" style="margin-top: 24px;">
+      <div class="form-row">
+        <label for="rank-1">我的最高順位是：</label>
+        <select id="rank-1" onchange="validateExRanking()">
+          <option value="">-- 請選擇模型 --</option>
+          <option value="模型A">模型 A</option>
+          <option value="模型B">模型B</option>
+          <option value="模型C">模型C</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="rank-2">我的中間順位是：</label>
+        <select id="rank-2" onchange="validateExRanking()">
+          <option value="">-- 請選擇模型 --</option>
+          <option value="模型A">模型 A</option>
+          <option value="模型B">模型B</option>
+          <option value="模型C">模型C</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="rank-3">我的最低順位是：</label>
+        <select id="rank-3" onchange="validateExRanking()">
+          <option value="">-- 請選擇模型 --</option>
+          <option value="模型A">模型 A</option>
+          <option value="模型B">模型B</option>
+          <option value="模型C">模型C</option>
+        </select>
+      </div>
+      <div id="ex-rank-error" class="error-hint hidden">請確保最高、中間、最低順位分別選擇三個不同的模型。</div>
+      <div class="bottom-right-actions">
+        <button id="btn-ex-lottery" class="btn btn-primary" disabled onclick="submitExManipulation()">確定排名，開始抽選</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-2. 抽選結果頁面（僅 EX-H / EX-L 顯示） -->
+  <div id="page-lottery-result" class="page-container hidden">
+    <div class="lottery-result-box">
+      <div id="lottery-result-text" class="exact-text" style="font-size: 24px; font-weight: bold;"></div>
+    </div>
+    <div class="bottom-right-actions">
+      <button class="btn btn-primary" onclick="goToPretest1()">了解，進入任務前測</button>
+    </div>
+  </div>
+
+  <!-- 6. 前測頁面一 -->
+  <div id="page-pretest-1" class="page-container hidden">
+    <div class="exact-text" style="margin-bottom: 20px;">請仔細閱讀每一項敘述。請參考下方的量表，選擇最能描述您目前從事此項活動的原因的數字。請依據下列量表回答每一項：1：完全不符合；2：極少符合；3：稍微符合；4：中等程度符合；5：相當符合；6：非常符合；7：完全符合。
+
+目前你為何使用此 AI 模型進行學習探索？</div>
+    <div id="pretest-1-questions"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-pretest-1-next" class="btn btn-primary" disabled onclick="submitPretest1()">下一頁</button>
+    </div>
+  </div>
+
+  <!-- 7. 前測頁面二 -->
+  <div id="page-pretest-2" class="page-container hidden">
+    <div id="pretest-2-questions"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-pretest-2-next" class="btn btn-primary" disabled onclick="submitPretest2()">開始正式學習階段</button>
+    </div>
+  </div>
+
+  <!-- 8. 連接頁面 -->
+  <div id="page-connecting" class="page-container hidden">
+    <div class="connecting-box">
+      <div class="spinner"></div>
+      <div>正在連接AI模型…</div>
+    </div>
+  </div>
+
+  <!-- 9. 正式學習階段頁面 -->
+  <div id="page-learning" class="learning-wrapper hidden">
+    <div class="three-columns">
+      <div class="col-box col-left">
+        <div class="exact-text">1.請「直接複製」學習講義上的題目輸入給AI。
+2.根據AI 的解說依序填寫講義上的題目。
+3.若 AI 提供的探索建議引起了你的興趣，也可以自由選擇是否查看。
+4.當講義上的所有問題填寫完畢，即可結束學習並接著前往測驗階段。你也可以選擇在學習階段多逗留一會兒，對 AI 提供的解說稍作熟讀後再行前往。
+5.後續測驗階段的題目範圍僅會出自 AI 針對各個講義問題所給予的解說，不會包含額外探索建議的內容。</div>
+      </div>
+
+      <div class="col-box col-mid">
+        <div id="formal-handout-title" class="handout-title"></div>
+        <div id="formal-handout-list"></div>
+      </div>
+
+      <div class="col-box col-right">
+        <div class="chat-header">AI 學習夥伴（正式探索）</div>
+        <div id="formal-chat-messages" class="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="formal-chat-input" placeholder="請貼上或輸入講義問題..." onkeydown="if(event.key==='Enter') sendFormalChat()" />
+          <button class="btn btn-primary" onclick="sendFormalChat()">發送</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="learning-footer">
+      <button id="btn-finish-learning" class="btn btn-primary" disabled onclick="finishFormalLearning()">學習結束，進入測驗階段</button>
+    </div>
+  </div>
+
+  <!-- 10. 測驗階段頁面 -->
+  <div id="page-quiz" class="page-container hidden">
+    <div class="timer-badge" id="quiz-timer">剩餘時間：10:00</div>
+    <h2 style="margin-top: 0;">測驗階段</h2>
+    <div id="quiz-questions-container"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-submit-quiz" class="btn btn-primary" disabled onclick="submitQuiz()">完成</button>
+    </div>
+  </div>
+
+  <!-- 11. 後測頁面一 -->
+  <div id="page-posttest-1" class="page-container hidden">
+    <div class="exact-text" style="margin-bottom: 20px;">請仔細閱讀每一項敘述。請參考下方的量表，選擇最能描述您從事此項活動的原因的數字。請依據下列量表回答每一項：1：完全不符合；2：極少符合；3：稍微符合；4：中等程度符合；5：相當符合；6：非常符合；7：完全符合。
+
+你為何使用此 AI 模型進行學習探索？</div>
+    <div id="posttest-1-questions"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-posttest-1-next" class="btn btn-primary" disabled onclick="submitPosttest1()">下一頁</button>
+    </div>
+  </div>
+
+  <!-- 12. 後測頁面二 -->
+  <div id="page-posttest-2" class="page-container hidden">
+    <div id="posttest-2-questions"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-posttest-2-next" class="btn btn-primary" disabled onclick="submitPosttest2()">下一頁</button>
+    </div>
+  </div>
+
+  <!-- 13. Bonus questions 頁面 -->
+  <div id="page-bonus" class="page-container hidden">
+    <div class="timer-badge" id="bonus-timer">剩餘時間：10:00</div>
+    <div class="exact-text" style="margin-bottom: 20px;">Bonus questions
+這是針對剛才在學習階段有查看過額外探索建議的你提供的特別獎勵環節！若答對以下與你查看過的額外探索內容有關的題目，便會直接為你的測驗成績加分，讓你有更高的中獎機會！</div>
+    <div id="bonus-questions-container"></div>
+    <div class="bottom-right-actions">
+      <button id="btn-submit-bonus" class="btn btn-primary" disabled onclick="submitBonus()">完成</button>
+    </div>
+  </div>
+
+  <!-- 14. 實驗結束頁面 -->
+  <div id="page-end" class="page-container hidden">
+    <div id="upload-status" style="text-align: center; color: #2563eb; margin-bottom: 12px; font-weight: bold;">正在儲存實驗資料，請稍候...</div>
+    <div class="exact-text" style="text-align: center; padding: 50px 0; font-size: 18px;">感謝您的參與，現在可關閉此頁面。</div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 系統設定與組別判定 (IN-H / IN-L / EX-H / EX-L)
+    // ==========================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyrjnIvf2njIeMG9tRbKRTY0v8PQOYZX39P0oz1RDl1-s1RvQslLLdF7kk4fBxVOkUe/exec";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawGroup = (urlParams.get("group") || "IN-H").toUpperCase();
+    const validGroups = ["IN-H", "IN-L", "EX-H", "EX-L"];
+    const experimentGroup = validGroups.includes(rawGroup) ? rawGroup : "IN-H";
+
+    const isExtrinsicGroup = experimentGroup.startsWith("EX"); // EX-H 或 EX-L
+    const isVelvetWormTopic = experimentGroup.endsWith("-L");  // IN-L 或 EX-L (天鵝絨蟲主題)
+
+    const expData = {
+      group: experimentGroup,
+      participantId: "",
+      participantEmail: "",
+      selectedModel: "",
+      modelRanking: "",
+      preIntrinsic: 0,
+      preIdentified: 0,
+      preExternal: 0,
+      preAmotivation: 0,
+      familiarity: 0,
+      preInterest: 0,
+      preMood: 0,
+      ans1: "", ans2: "", ans3: "", ans4: "", ans5: "",
+      ans6: "", ans7: "", ans8: "", ans9: "", ans10: "",
+      explorationBreadth: "0%",
+      quizScore: 0,
+      bonusScore: "0%",
+      postIntrinsic: 0,
+      postIdentified: 0,
+      postExternal: 0,
+      postAmotivation: 0,
+      postInterest: 0,
+      postMood: 0,
+      postReuseIntention: 0
+    };
+
+    const exploredFlags = new Array(10).fill(false);
+
+    // ==========================================
+    // 2. 練習階段題庫
+    // ==========================================
+    const practiceQuestion = "嘉義火雞肉飯的由來是？";
+    const practiceAnswerText = `嘉義火雞肉飯起源於二戰後，由駐台美軍將火雞帶入嘉義地區，加上戰後物資缺乏、火雞體型大且成本相對親民，才逐漸演變成在地最具代表性的庶民小吃。
+
+關鍵由來與演變
+
+- 美軍引進與養殖：二戰結束及美援時期，駐紮嘉義（如水上機場一帶）的美軍將火雞帶入，嘉義市與水上鄉等地隨之開始大量養殖。
+- 戰後物資與成本考量：當時一般雞肉、豬肉取得不易或價格較高，火雞體型大、含肉量多，成為較實惠的蛋白質來源，也讓勞動階級能吃得飽。
+- 料理成型與流行：據傳1949年（民國38年）創業者林添壽在嘉義市第一商場、噴水圓環一帶以拜拜肉、雞肉切絲或切片鋪在白飯上並淋上滷汁與雞油，後來逐漸改用火雞肉，搭配油蔥酥、醬汁與米飯，並因做法相對容易模仿而開枝散葉。`;
+
+    const practiceExploreBtnText = "額外探索：口味流派差異";
+    const practiceExploreText = `\t嘉義火雞肉飯沒有單一標準配方，主要依醬汁基底、油蔥處理方式與肉品切法分成不同流派，讓每家老店都有獨特擁護者。
+
+1. 醬汁基底：
+- 雞油派（清香型）：以提煉的純火雞油搭配淡醬油、高湯為主角，入口滑順、油脂香氣濃郁但不死鹹，能突顯米飯與肉的甜味
+- 滷汁派（醬香型）：醬汁加入豬肉燥汁、冰糖、甘草或中藥材熬煮，醬色較深、鹹甜交織、口味偏重，扒飯感強烈。
+
+2. 油蔥處理：
+- 乾油蔥（酥脆派）：紅蔥頭炸至金黃酥脆後直接撒在飯上，上桌時能吃到卡滋口感與焦香，但放久容易變軟。
+- 濕油蔥（浸潤派）：油蔥酥在炸製後直接浸泡在雞油或滷汁中，香氣會完全融進醬汁裡，每一口飯都均勻包裹蔥油香，沒有脆度但風味更融合。
+
+3. 肉品切法：
+- 火雞肉絲（傳統派）：多混合胸肉與腿肉手撕或切絲，肉絲縫隙容易吸附醬汁與雞油，整體與白飯融合度最高。
+- 雞片飯（口感派）：直接將帶皮腿肉或大塊胸肉切片鋪滿碗面，能吃到厚實肉感、肉汁與火雞皮的Q彈，許多老饕會專程點「雞片飯」或「半片半絲」。
+
+4. 在地隱藏版細節
+- 配菜差異：傳統派通常只放一片黃色醃蘿蔔（或嫩薑片）解膩；部分店家則會搭配酸菜或筍乾。
+- 米飯煮法：厲害的店家會刻意將白飯煮得粒粒分明、偏硬一些，淋上熱雞油與醬汁後才不會變得軟爛。
+
+又學到了更多！接著讓我們看看講義的下一個問題吧！`;
+
+    // ==========================================
+    // 3. 兩大主題完整資料庫（H：鴞鸚鵡 / L：天鵝絨蟲）
+    // ==========================================
+    const DATASETS = {
+      H: {
+        topicTitle: "紐西蘭的呆萌胖紳士：鴞鸚鵡",
+        handoutHeader: "學習講義~紐西蘭的呆萌胖紳士：鴞鸚鵡",
+        topics: [
+          {
+            q: "外型特徵與「超能力」",
+            a: "鴞鸚鵡（Kakapo）是全世界唯一不會飛的鸚鵡，同時也是世界上最重、最胖的鸚鵡！成年的鴞鸚鵡體重可達2到4公斤，抱在懷裡就像一顆沉甸甸的大西瓜，或是一隻肥美的大母雞。牠們全身覆蓋著鮮豔的苔蘚綠羽毛，夾雜著黃褐色的斑點，讓牠們在草叢中擁有完美的迷彩保護色；最可愛的是牠們擁有一張像貓頭鷹（鴞）一樣圓滾滾的臉盤，嘴邊還長著一圈像貓咪鬍鬚般的觸覺羽毛，走起路來搖搖擺擺，萌度爆表。牠們最引以為傲的「超能力」，除了全球鸚鵡界最長壽的紀錄（可活到60至90歲，堪比人類）之外，還有身上自帶的「天然香水」——牠們的羽毛會散發出一種獨特的甜美果香、蜂蜜與木質調混合的香氣，這在鳥類世界中是極為罕見的生理特徵！",
+            btn: "【探索建議 1：撞臉大搜查——誰是我的雙胞胎？】",
+            exp: "看到鴞鸚鵡的第一眼，很多人會陷入混亂：「這到底是貓頭鷹，還是鸚鵡？」沒錯，牠的名字「Kakapo」在毛利語中就是「夜鸚鵡」的意思，因為牠的臉型真的跟貓頭鷹（鴞）高度撞臉！但只要看三個部位就能輕鬆分辨：第一是「嘴巴」，貓頭鷹的喙是向下彎曲的尖鉤，適合撕裂肉類；鴞鸚鵡則是厚實圓鈍的灰白色鸚鵡喙，專門用來啃咬植物。第二是「眼睛」，貓頭鷹的雙眼大如銅鈴且正視前方；鴞鸚鵡的眼睛相對較小，且臉頰兩側長滿了細長的「感覺鬚」。另外，紐西蘭還有一種同樣不會飛的國寶鳥類叫奇異鳥（Kiwi），雖然兩者都是圓滾滾的夜行性肥鳥，但奇異鳥沒有翅膀、嘴巴長得像細長的吸管，全身羽毛像細毛；鴞鸚鵡則保留著一對短小但完整、用來保持平衡的綠翅膀！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "棲息環境與地理分布",
+            a: "鴞鸚鵡是紐西蘭的特有種，在地球上的其他任何角落都找不到牠們的野生族群。過去，牠們曾廣泛分布在紐西蘭的南北二島，喜歡棲息在溫帶雨林、高山草甸以及灌木叢生的山坡地，特別偏愛氣候涼爽潮濕、植被茂密且果實豐富的原始森林。牠們沒有長途遷徙的習慣，但會隨著季節與植物結果的時間，在山谷與山坡之間進行短距離的垂直移動。然而，因為外來掠食者的入侵，野生鴞鸚鵡在紐西蘭本島已經完全絕跡！現在如果你想親眼看到牠們，必須申請特殊許可，前往紐西蘭政府重金打造的「無掠食者離島保護區」，例如南島外海的科德菲什島（Codfish Island / Whenua Hou）或安克爾島（Anchor Island）。一般遊客目前無法隨意登島，但紐西蘭保育局偶爾會在特定展示中心開放極少數受訓大使鳥與大眾見面。",
+            btn: "【探索建議 2：尋寶路線圖——如果牠們住在台灣，會選哪裡？】",
+            exp: "如果我們幫這群怕熱又愛吃野果的紐西蘭胖紳士，在台灣找一個最舒適的「虛擬新家」，哪裡最合適呢？考量到鴞鸚鵡喜歡溫帶涼爽氣候、濃密森林底層植被，以及完全沒有大型陸地天敵的環境，台灣的中高海拔霧林帶（約海拔1,800至2,500公尺）是絕佳首選！例如阿里山國家森林遊樂區、太平山，或是雪霸國家公園的觀霧地區。這裡終年雲霧繚繞、夏季涼爽不酷熱，林下長滿了茂密的蕨類、苔蘚與各式各樣的懸鉤子、野莓果實，完全符合鴞鸚鵡「走地雞式」的散步與覓食需求。當然，前提是我們必須先把山區裡的流浪貓狗和鼬獾都請出去，牠們才能在台灣的山林裡安心當一隻快樂的胖鸚鵡。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "飲食習慣與覓食技巧",
+            a: "鴞鸚鵡是百分百的「純素食主義者」，牠們的菜單包括各種樹葉、嫩芽、樹皮、根莖、花朵以及果實。雖然牠們不會飛，但卻是天生的「爬樹高手」！牠們會利用強壯的爪子和厚實的鳥喙，像樹懶一樣一步步爬上十幾公尺高的大樹樹冠層去採摘新鮮嫩葉與果實；下樹時更精彩，牠們會直接張開那對短小的翅膀當作「降落傘」，從樹梢一躍而下，滑翔緩衝落地，畫面既驚險又滑稽。在所有食物中，鴞鸚鵡最愛吃的夢幻美食是紐西蘭特有植物「芮木松（Rimu tree）」的果實！這種果實富含鈣質與維生素D，營養價值極高。只要遇到芮木松大豐收的年份，鴞鸚鵡就會開啟「狂吃暴飲」模式，把肚子吃得圓滾滾的，因為牠們體內有一套神奇的生理機制——只有吃飽了芮木松果實，牠們才會啟動繁殖開關！",
+            btn: "【探索建議 3：仿生學實驗室——科學家從牠身上偷學了什麼？】",
+            exp: "鴞鸚鵡雖然不會飛，但牠那套「爬上高樹、張開小翅膀滑翔落地」的絕技，以及厚實羽毛的減震結構，吸引了不少生物力學與材料學家的注意。更厲害的是，為了保育這群數量稀少的國寶，紐西蘭科學家研發出了一套世界頂尖的「野生動物智慧穿戴與物聯網系統」！現在每一隻野生鴞鸚鵡的背上，都背著一個特製的輕量化「智慧小背包」，裡面內建了無線電追蹤器、活動感測器，甚至能記錄牠們每天走了幾步、爬了幾棵樹、何時進行交配！這套專為鴞鸚鵡開發的微型化、低功耗生物遙測技術，後來也被廣泛應用在其他瀕危物種的追蹤，甚至啟發了戶外運動定位裝置與寵物健康監測項圈的改良。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "日常作息與特殊行為",
+            a: "鴞鸚鵡是鳥類世界中極為罕見的「夜行性動物」。白天太陽高掛時，牠們會鑽進樹洞、岩石縫隙或濃密的草叢裡呼呼大睡，一天大概要睡上12到14個小時，完全是一副「睡到自然醒」的慵懶模樣。等到天色暗下來後，牠們才會慢吞吞地走出來活動，沿著自己踩出來的森林小徑散步覓食，一個晚上可以走上好幾公里。牠們最令人噴飯的「反差萌」行為，就是「遇到危險時的絕對靜止術（Freeze）」！因為鴞鸚鵡在演化過程中沒有遇到過哺乳類天敵，唯一的威脅是靠視力捕獵的猛禽（如哈斯特鷹），所以當牠們受到驚嚇時，不會逃跑也不會反擊，而是會當場「石化」——站在原地一動也不動，以為只要自己不眨眼，身上的綠羽毛就能讓敵人看不見牠！這個呆萌的反應，在面對嗅覺靈敏的貓狗時簡直是災難。",
+            btn: "【探索建議 4：超時空旅遊指南——牠的「一天」與「一年」怎麼過？】",
+            exp: "如果把鏡頭對準一隻鴞鸚鵡的日常生活，你會發現牠們過著一種超級規律又帶點儀式感的「退休老人生活」。在牠們的「一天」裡，白天是神聖的睡眠時間，傍晚黃昏時分，牠們會先在洞口伸展翅膀、整理羽毛，接著沿著固定路線去「自助餐區」吃樹葉，吃完飯再慢悠悠地走回家。而牠們的「一年」則完全看老天爺的臉色吃飯！紐西蘭的芮木松每隔2到4年才會大結果一次（稱為「豐年 Mast Year」）。在沒有果實的「荒年」裡，鴞鸚鵡就過著清心寡慾的單身生活，每天吃吃樹葉、散散步；一旦芮木松結實纍纍的豐年到來，整座島上的鴞鸚鵡就會瞬間沸騰，從佛系老人變身為精力充沛的派對動物，展開好幾個月的求偶與育兒大作戰！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "溝通方式與感官世界",
+            a: "如果你變身成一隻鴞鸚鵡，在漆黑的森林裡漫步，你的感官世界將會非常獨特。首先，牠們擁有極為靈敏的嗅覺——這在鳥類中非常少見！牠們不僅能靠鼻子聞出哪棵樹的果實最成熟，還能透過彼此身上散發的「蜂蜜果香氣味」來辨認同伴的身分與健康狀況。其次，牠們嘴邊那一圈像貓鬍鬚的感覺毛，在黑暗中走路時會貼近地面，幫牠們感應地形起伏與障礙物，就像內建了夜間導航雷達。而在溝通方式上，鴞鸚鵡是天生的「重低音喇叭」！在繁殖季節，雄鳥會發出兩種截然不同的求偶叫聲：一種是像巨型青蛙或大鼓般的超低頻「轟轟聲（Booming）」，這種次聲波在森林裡可以傳播長達5公里之遠，讓遠方的雌鳥感受到大地的震動；另一種則是高亢尖銳的金屬刮擦聲「欽欽聲（Ching）」，用來幫雌鳥精準定位自己的方向！",
+            btn: "【探索建議 5：感官模擬器——聽見五公里外的「愛情低音砲」】",
+            exp: "想體驗鴞鸚鵡在森林裡聽到的「求偶交響曲」嗎？你可以上網搜尋「Kakapo booming sound」，把音響或耳機的重低音（Bass）調到最大，閉上眼睛聆聽！你會聽到一陣陣低沉、渾厚、彷彿從地底深處傳來的「咚——咚——咚——」震動聲，那聲音低到甚至能讓你的胸腔產生共鳴。雄性鴞鸚鵡在發聲前，會先把胸前的氣囊吹得像一顆大氣球，讓整隻鳥看起來胖了一圈，然後利用這個天然音箱把低頻音波發射出去。你可以試著把雙手放在喇叭旁邊感受空氣的震動，這就是雌性鴞鸚鵡在幾公里外的漆黑森林裡，循著「心動頻率」尋找白馬王子的真實感受！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "戀愛、繁殖與育兒方式",
+            a: "鴞鸚鵡的戀愛史堪稱鳥類界最「佛系」也最辛苦的求偶馬拉松！牠們是全球唯一採用「求偶場制度（Lek mating system）」的不會飛鳥類，也是徹底的「一夫多妻、互不干涉」主義者。每逢繁殖季，雄鳥們會各自爬到山頂上，用爪子和嘴巴在泥土裡挖出一個像大碗公一樣的「凹坑（Bowl）」，把凹坑當作天然擴音器，每天晚上站在坑裡連續「轟轟叫」長達8個小時，一叫就是三、四個月，叫到體重暴跌一半也在所不惜！雌鳥聽到歌聲後，會親自走上山頂「選妃」，挑中滿意的對象交配完後就頭也不回地離開，雄鳥完全不參與後續的育兒工作。更誇張的是，鴞鸚鵡每隔2到4年才繁殖一次，一窩只生1到4顆蛋，而且卵的受精率極低。育兒重擔全落在媽媽一個人身上，媽媽必須獨自孵蛋約30天，之後每天晚上都要冒著風險離巢去找食物，再回來反芻餵食寶寶，簡直是動物界的超級單親媽媽！",
+            btn: "【探索建議 6：演化奇葩說——動物界的「好聲音選秀舞台」】",
+            exp: "鴞鸚鵡雄鳥挖凹坑、拼命唱歌吸引雌鳥上門的「求偶場制度（Lek）」，在動物界其實是一個非常經典的演化現象！簡單來說，這就像是一場大自然舉辦的「超級星光大道」，雄性全部聚集在同一個舞台上各自才藝表演，雌性則坐在台下當評審，誰唱得最好聽、身材最健美，就能贏得所有女生的青睞。除了鴞鸚鵡之外，擁有華麗尾羽的孔雀、跳舞跳到像在滑月球漫步的嬌鶲（Manakin），甚至連非洲大草原上的烏干達水羚，都是求偶場制度的忠實玩家！這套制度的殘酷之處在於「贏家全拿」，最受歡迎的幾隻明星雄鳥可能包辦了全島80%的交配權，而其他歌聲不夠迷人的雄鳥，可能辛苦唱了三個月卻連一隻女生的影子都沒見到。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "生命週期與成長變化",
+            a: "剛破殼而出的鴞鸚鵡寶寶，完全看不出長大後「胖紳士」的威風模樣！剛出生的雛鳥全身光溜溜、粉紅色的皮膚皺巴巴的，眼睛還沒睜開，體重只有大約30公克，跟一顆小草莓或一顆乒乓球差不多重，脆弱得讓人心疼。幾天後，牠們會長出一層灰白色的絨毛，看起來就像一團髒髒的棉花球。在媽媽的細心餵養下，小寶寶的成長速度驚人，大約在出生後10週左右開始長出標誌性的苔蘚綠羽毛，並嘗試離開巢穴探索世界；但牠們非常黏媽媽，通常會跟在媽媽身邊生活長達6個月之久，學習如何爬樹和辨認食物，直到下一個季節才真正獨立。鴞鸚鵡是鳥類中的「長壽冠軍」，性成熟非常晚（雄鳥約5歲、雌鳥約9到11歲才算成年），一旦順利長大，牠們的平均壽命可達60年，最長甚至能活到90歲以上，幾乎可以陪伴人類從出生走到白頭！",
+            btn: "【探索建議 7：成長相簿對比——「醜小鴨變胖天鵝」的奇蹟蛻變】",
+            exp: "把鴞鸚鵡剛出生時的雛鳥照片，跟牠成年後的照片擺在一起，絕對會讓你驚呼：「這根本是不同物種吧！」剛出生時，牠們是只有30公克、粉紅無毛、閉著眼睛的「外星小肉球」；到了三週大，變成一團長滿灰白色亂毛、嘴角沾滿食物殘渣的「蓬頭垢面小老頭」；直到三個月大換上翠綠色的成年羽毛後，才終於蛻變成擁有圓潤身材與優雅氣質的「森林胖紳士」。這種「小時候醜萌、長大後華麗變身」的成長曲線，跟國王企鵝（小時候是咖啡色大毛球）或天鵝（小時候是灰撲撲的醜小鴨）如出一轍。這也是為什麼保育員在照顧鴞鸚鵡雛鳥時，總是忍不住拍下滿滿的成長日記，因為每一週的變化都充滿了生命的奇蹟！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "生態角色與天敵關係",
+            a: "在人類與外來哺乳動物抵達紐西蘭之前，這座孤立的島嶼上沒有任何陸生哺乳類掠食者（沒有貓、狗、老鼠、狐狸或黃鼠狼），是鳥類的天堂！在那個純淨的年代，鴞鸚鵡是紐西蘭森林裡數量極為龐大的「生態工程師」。牠們每天吃下大量的樹葉、果實與種子，隨著牠們在森林裡長距離散步，未被消化的種子會隨著糞便排泄到各地，幫助許多紐西蘭原生植物（如芮木松）完成種子傳播與森林更新。在那個時代，鴞鸚鵡唯一的天敵是天空中的霸主——哈斯特鷹（Haast's eagle）與艾爾斯鷂（Eyles' harrier），這也是牠們演化出綠色保護色與「遇險石化術」的原因。然而，當人類帶著黑鼠、白鼬、野貓與負鼠登陸紐西蘭後，這場維持了數百萬年的生態平衡瞬間崩潰，不會飛又不會逃跑的鴞鸚鵡，成了這些入侵者眼中最容易得手的「行動自助餐」，族群數量在短短百年內從數十萬隻暴跌到只剩幾十隻。",
+            btn: "【探索建議 8：微觀生態系觀察——當「島嶼天堂」遇上外來客的震撼教育】",
+            exp: "鴞鸚鵡的悲劇，是全球島嶼生態學中最具代表性的警示故事。在地理上與世隔絕的島嶼（如紐西蘭、夏威夷、加拉巴哥群島），動物因為長期缺乏陸地天敵，往往會演化出「島嶼馴化（Island tameness）」的特徵——也就是失去飛行能力、體型變大、繁殖率變低，且對掠食者毫無戒心。這種演化的「節能模式」在沒有天敵時非常成功，但只要人類無意間帶入一隻懷孕的母貓或幾隻老鼠，整個島嶼的原生生態系就會像骨牌一樣瞬間倒塌！這個案例也提醒了我們，無論去哪裡旅遊，絕對不要隨意放生寵物，更要嚴格遵守海關的動植物檢疫規定，因為你口袋裡的一顆種子或行李箱裡的一隻小蟲，都可能成為摧毀另一個生態系的致命殺手。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "演化歷史與親戚關係",
+            a: "從演化樹來看，鴞鸚鵡是一個活生生的「演化活化石」！大約在8,200萬年前，當紐西蘭所在的「西蘭大陸（Zealandia）」從遠古超級大陸「岡瓦納大陸」分裂漂移出來時，鴞鸚鵡的祖先就已經留在這座島上，與世隔絕地獨立演化。牠們隸屬於鸚鵡目中最古老的一個分支——鴞鸚鵡總科（Strigopoidea），是現存所有鸚鵡的「老祖宗級表親」。在演化樹上，牠們最親近的現代親戚，同樣住在紐西蘭，而且都是個性鮮明的明星鳥類：第一位是智商高到會拆汽車雨刷、住在高山雪地裡的啄羊鸚鵡（Kea）；第二位則是森林裡愛吃花蜜、羽毛像火焰般絢麗的卡卡鸚鵡（Kaka）。這三種鳥合稱為「紐西蘭三寶鸚鵡」，牠們在幾千萬年前分道揚鑣，啄羊鸚鵡學會了在嚴寒高山求生，卡卡鸚鵡稱霸了樹冠層，而鴞鸚鵡則選擇放棄天空，成為地表上最獨特的胖紳士。",
+            btn: "【探索建議 9：遠古家族族譜——認識牠的調皮表親「啄羊鸚鵡」】",
+            exp: "如果你喜歡鴞鸚鵡的呆萌，那你絕對不能錯過牠的親表弟——啄羊鸚鵡（Kea）！雖然兩者是血緣最近的親戚，但個性卻是天壤之別的「兩個極端」。鴞鸚鵡是溫馴、害羞、動作慢半拍的宅男；啄羊鸚鵡則是全世界唯一的高山鸚鵡，同時也是鳥類界著名的「拆遷大隊隊長」兼「整人專家」！牠們擁有極高的智商與好奇心，最喜歡成群結隊飛到滑雪場的停車場，用尖銳的鳥喙把遊客車上的橡膠雨刷、車窗密封條拆得稀稀爛爛，甚至還會偷走遊客的背包和護照。把溫柔敦厚的鴞鸚鵡和古靈精怪的啄羊鸚鵡放在一起對比，你就能深刻體會「演化」有多麼神奇——同樣的祖先基因，在不同的環境壓力下，竟然能雕塑出性格截然不同的兩個傳奇物種！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "人類文化與保育現況",
+            a: "在紐西蘭原住民毛利人的傳統文化中，鴞鸚鵡佔有極為神聖的地位。毛利人不僅視牠們為森林的守護靈，更會收集鴞鸚鵡自然脫落的翠綠羽毛，精心編織成極為珍貴的「鴞鸚鵡羽毛斗篷（Kākahu）」，只有部落裡最高階的酋長在重要儀式上才能穿戴，象徵著無上的榮耀與與自然的連結。在現代流行文化中，一隻名叫 Sirocco 的雄性鴞鸚鵡更因為在BBC紀錄片中對著攝影師的頭頂熱情「求偶」而一夕爆紅，成為紐西蘭政府正式任命的「官方保育大使」，在社群媒體上擁有數十萬粉絲！目前，鴞鸚鵡在IUCN紅皮書中仍被列為「極危（Critically Endangered）」物種，1995年時全球一度只剩下悲慘的51隻。但在紐西蘭保育局（DOC）近三十年的全力搶救、人工孵化與無掠食者島嶼復育下，截至近年，全球鴞鸚鵡的數量已經奇蹟般地回升到240多隻，成為全球保育史上最動人的奇蹟之一！雖然我們無法親自飛去小島照顧牠們，但透過關注紐西蘭保育局的「Kakapo Recovery」計畫、進行小額捐款認養，或是分享牠們的故事讓更多人認識這群可愛的胖鸚鵡，每個人都能成為這場物種保衛戰的一份子！",
+            btn: "【探索建議 10：公民科學家行動——用「雲端認養」與「基因大數據」守護瀕危物種】",
+            exp: "鴞鸚鵡之所以能從51隻奇蹟般地復育到240多隻，背後靠的不只是保育員的愛心，更是現代科技與全球公民力量的完美結合！紐西蘭保育局啟動了史上第一個「物種全基因組定序計畫」，把現存每一隻鴞鸚鵡的DNA全部解碼，透過大數據精準配對，避免近親繁殖並對抗致命疾病。而身為一般大眾的我們，即使身在台灣，也可以直接上網搜尋 「Kākāpō Recovery Adoption（鴞鸚鵡認養計畫）」，只要花費少許的贊助金額，就能成為某隻鴞鸚鵡的「雲端乾爹媽」，定期收到牠的健康報告與生活萌照，所有資金都會直接用於購買人工孵化器、智慧追蹤器與維護無掠食者小島。這正是現代保育最溫暖的模樣——科技與愛心無國界，讓遠在地球另一端的我們，也能親手托起一個物種的未來！\n又學到了更多！"
+          }
+        ],
+        quiz: [
+          {
+            q: "1.鴞鸚鵡除了不會飛、體型像大西瓜之外，牠們的羽毛還擁有一項鳥類世界中極為罕見的生理特徵，請問是什麼？",
+            opts: ["(A) 羽毛在夜晚會發出螢光綠的光芒以嚇阻天敵", "(B) 羽毛完全防水，可以像企鵝一樣潛入深海捕魚", "(C) 羽毛會散發出甜美果香、蜂蜜與木質調混合的天然香氣", "(D) 羽毛每隔一個月就會隨氣溫變色，冬天會變成純白色"],
+            ans: 2
+          },
+          {
+            q: "2.目前想要親眼看見野生的鴞鸚鵡，必須前往下列哪一個地方？",
+            opts: ["(A) 紐西蘭北島的都市公園與郊區果園", "(B) 澳洲大堡礁附近的熱帶紅樹林保護區", "(C) 紐西蘭外海的「無掠食者離島保護區」（如科德菲什島）", "(D) 南美洲亞馬遜雨林的樹冠層生態站"],
+            ans: 2
+          },
+          {
+            q: "3. 鴞鸚鵡雖然不會飛，卻很愛爬到十幾公尺高的樹上採果實，請問牠們是如何下樹的？",
+            opts: ["(A) 像猴子一樣抓著藤蔓盪下來", "(B) 張開短小的翅膀當作「降落傘」，從樹梢一躍而下滑翔落地", "(C) 倒退著用強壯的鳥喙一步一步勾住樹幹爬下來", "(D) 直接縮成一顆球從樹上滾落到厚厚的草堆裡"],
+            ans: 1
+          },
+          {
+            q: "4.當鴞鸚鵡在森林裡遇到野貓或老鼠等外來掠食者時，牠們演化出的本能反應為何會成為致命傷？",
+            opts: ["(A) 牠們會大聲尖叫並主動衝向敵人啄咬", "(B) 牠們會啟動「絕對靜止術」，站在原地石化一動也不動", "(C) 牠們會立刻飛上低矮的灌木叢，卻因為太重而摔下來", "(D) 牠們會噴出臭氣熏走敵人，反而暴露自己的位置"],
+            ans: 1
+          },
+          {
+            q: "5.在繁殖季節，雄性鴞鸚鵡會發出兩種截然不同的求偶叫聲來吸引雌鳥，下列關於這兩種聲音的功能配對何者正確？",
+            opts: ["(A) 「轟轟聲」用來嚇跑情敵；「欽欽聲」用來催促寶寶快點長大", "(B) 「轟轟聲」可傳播五公里遠吸引雌鳥注意；「欽欽聲」用來幫雌鳥精準定位方向", "(C) 「轟轟聲」是模仿貓頭鷹威嚇天敵；「欽欽聲」是代表肚子餓了", "(D) 兩種聲音都是超音波，只有同伴聽得到，人類完全聽不見"],
+            ans: 1
+          },
+          {
+            q: "6.關於鴞鸚鵡的繁殖與育兒分工，下列敘述何者正確？",
+            opts: ["(A) 牠們是嚴格的一夫一妻制，夫妻會輪流孵蛋與餵食雛鳥", "(B) 雄鳥會負責照顧寶寶，雌鳥交配完後就會離開尋找下一個伴侶", "(C) 雄鳥只在求偶期拼命唱歌，交配後完全不參與育兒，由雌鳥獨自完成孵蛋與餵養", "(D) 牠們每年都會固定繁殖兩次，每次可產下8到10顆蛋"],
+            ans: 2
+          },
+          {
+            q: "7.關於鴞鸚鵡的成長與壽命，下列哪一項數據或描述是正確的？",
+            opts: ["(A) 剛出生的雛鳥體重約30公克（像一顆小草莓），全身光溜溜無毛", "(B) 牠們生長速度極快，出生後一個月就達到性成熟可以繁殖", "(C) 牠們在鳥類中屬於短命物種，平均壽命只有5到8年", "(D) 雛鳥破殼後三天就會離開媽媽獨立生活"],
+            ans: 0
+          },
+          {
+            q: "8.在人類與外來哺乳動物抵達紐西蘭之前，鴞鸚鵡在當地森林中扮演什麼重要的生態角色？",
+            opts: ["(A) 捕食大型昆蟲與小型爬蟲類，維持食物鏈平衡", "(B) 吃下大量果實並透過長距離散步排便，幫助原生植物傳播種子", "(C) 挖掘大型地下洞穴，為其他小型鳥類提供避風港", "(D) 啃食有毒植物，淨化森林土壤中的重金屬"],
+            ans: 1
+          },
+          {
+            q: "9.在演化樹上，鴞鸚鵡與哪兩種鳥類合稱為「紐西蘭三寶鸚鵡」，彼此是血緣最親近的現代親戚？",
+            opts: ["(A) 奇異鳥（Kiwi）與莫阿鳥（恐鳥）", "(B) 啄羊鸚鵡（Kea）與卡卡鸚鵡（Kaka）", "(C) 金剛鸚鵡與葵花鳳頭鸚鵡", "(D) 企鵝與信天翁"],
+            ans: 1
+          },
+          {
+            q: "10.在紐西蘭原住民毛利人的傳統文化中，人們會收集鴞鸚鵡自然脫落的翠綠羽毛來製作什麼物品？",
+            opts: ["(A) 祈雨儀式專用的羽毛扇子", "(B) 只有最高階酋長在重要儀式才能穿戴的「鴞鸚鵡羽毛斗篷」", "(C) 戰士出征時佩戴在頭盔上的幸運護身符", "(D) 嬰兒出生時用來包裹身體的祝福毛毯"],
+            ans: 1
+          }
+        ],
+        bonus: [
+          {
+            q: "鴞鸚鵡與紐西蘭另一種國寶鳥類「奇異鳥（Kiwi）」都是不會飛的夜行性肥鳥，我們可以透過下列哪項特徵輕鬆區分牠們？",
+            opts: ["(A) 奇異鳥全身長滿鮮豔的綠羽毛；鴞鸚鵡則是咖啡色羽毛", "(B) 奇異鳥沒有翅膀且鳥喙像細長吸管；鴞鸚鵡有短小綠翅膀與厚實鸚鵡喙", "(C) 奇異鳥是純肉食性；鴞鸚鵡是純素食性", "(D) 奇異鳥生活在高海拔雪山；鴞鸚鵡生活在海岸沙灘"],
+            ans: 1
+          },
+          {
+            q: "如果要幫怕熱又愛吃野果的鴞鸚鵡在台灣找一個最合適的「虛擬新家」，哪一個區域最符合牠們的氣候與植被需求？",
+            opts: ["(A) 台南七股的鹽田與紅樹林濕地", "(B) 阿里山、太平山等海拔1,800至2,500公尺的中高海拔霧林帶", "(C) 台北盆地的都市綠地公園", "(D) 台東蘭嶼的熱帶珊瑚礁海岸林"],
+            ans: 1
+          },
+          {
+            q: "紐西蘭科學家為了保育鴞鸚鵡，為每隻野生個體背上都裝設了特製的「智慧小背包」。這個裝置除了追蹤位置外，還能記錄下列哪項資訊？",
+            opts: ["(A) 牠們每天喝了多少毫升的雨水", "(B) 牠們每天走了幾步、爬了幾棵樹，甚至何時進行交配", "(C) 牠們羽毛散發出的香氣濃度變化", "(D) 牠們心臟跳動與血壓的即時醫療數據"],
+            ans: 1
+          },
+          {
+            q: "鴞鸚鵡的年度生活節奏完全看老天爺臉色吃飯，牠們每隔2到4年才會進入一次「繁殖派對模式」，這主要是取決於哪一種植物的「豐年（Mast Year）」？",
+            opts: ["(A) 銀蕨（Silver Fern）", "(B) 麥盧卡茶樹（Manuka）", "(C) 芮木松（Rimu tree）", "(D) 紐西蘭亞麻（Flax）"],
+            ans: 2
+          },
+          {
+            q: "雄性鴞鸚鵡在發出傳播五公里遠的「轟轟聲（Booming）」之前，身體會出現什麼樣的特殊變化來當作天然音箱？",
+            opts: ["(A) 把尾巴羽毛張開成扇形產生共振", "(B) 把胸前的氣囊吹得像一顆大氣球，讓整隻鳥看起來胖了一圈", "(C) 把頭埋進挖好的泥土凹坑裡摩擦地面", "(D) 快速拍打短小的翅膀製造空氣氣流"],
+            ans: 1
+          },
+          {
+            q: "鴞鸚鵡採用的「求偶場制度（Lek mating system）」就像是一場大自然的選秀舞台，下列哪一種動物也採用相同的求偶制度？",
+            opts: ["(A) 天鵝與鴛鴦", "(B) 孔雀與嬌鶲（Manakin）", "(C) 狼群與獅子", "(D) 海馬與企鵝"],
+            ans: 1
+          },
+          {
+            q: "鴞鸚鵡剛出生時是粉紅無毛的小肉球，三週大變成灰白亂毛小老頭，三個月大才換上翠綠羽毛。文中提到哪兩種鳥類也擁有類似「小時候醜萌、長大後華麗變身」的成長對比？",
+            opts: ["(A) 麻雀與白頭翁", "(B) 國王企鵝與天鵝", "(C) 老鷹與貓頭鷹", "(D) 蜂鳥與翠鳥"],
+            ans: 1
+          },
+          {
+            q: "在地理上與世隔絕的島嶼（如紐西蘭、加拉巴哥群島），動物因為長期缺乏陸地天敵，往往會演化出「島嶼馴化（Island tameness）」特徵。下列何者不屬於島嶼馴化的典型表現？",
+            opts: ["(A) 失去飛行能力", "(B) 體型變大且繁殖率變低", "(C) 對外來掠食者毫無戒心", "(D) 演化出劇毒或尖刺等強大防禦武器"],
+            ans: 3
+          },
+          {
+            q: "鴞鸚鵡的親表弟「啄羊鸚鵡（Kea）」雖然血緣相近，個性卻與溫馴的鴞鸚鵡截然相反。下列哪一項是啄羊鸚鵡最著名的調皮行為？",
+            opts: ["(A) 喜歡潛入高山湖泊偷吃遊客釣到的魚", "(B) 喜歡成群飛到滑雪場停車場，用鳥喙拆毀汽車雨刷與車窗密封條", "(C) 喜歡半夜躲在山屋屋頂模仿人類說話嚇唬登山客", "(D) 喜歡把鴞鸚鵡挖好的求偶凹坑填滿石頭"],
+            ans: 1
+          },
+          {
+            q: "紐西蘭保育局為了避免僅存的鴞鸚鵡因近親繁殖而滅絕，啟動了哪一項創下世界紀錄的保育科技計畫？",
+            opts: ["(A) 史上第一個「物種全基因組定序計畫」，解碼現存每一隻個體的DNA進行精準配對", "(B) 複製羊技術，大量複製出基因完全相同的鴞鸚鵡", "(C) 跨物種基因編輯，將老鷹的飛行基因植入鴞鸚鵡胚胎", "(D) 太空育種計畫，將鴞鸚鵡的受精卵送上國際太空站孵化"],
+            ans: 0
+          }
+        ]
+      },
+
+      L: {
+        topicTitle: "神秘的遠古活化石：天鵝絨蟲",
+        handoutHeader: "學習講義~神秘的遠古活化石：天鵝絨蟲",
+        topics: [
+          {
+            q: "外型特徵與「超能力」",
+            a: "天鵝絨蟲看起來就像一條長了許多胖嘟嘟小短腿的毛毛蟲，體長大多在5到15公分左右，大約跟一支原子筆或一根手指差不多長。牠們的皮膚表面佈滿了微小的乳突與細毛，讓牠們看起來就像穿著一件高級的「天鵝絨」禮服，顏色從深藍、墨綠、亮橘到紫紅色都有，低調中帶著華麗的質感。牠們最引以為傲的「超能力」，就是頭部兩側的「黏液腺」。當遇到獵物或天敵時，牠們會像《蜘蛛人》一樣，從嘴邊的噴嘴高速噴射出兩道白色的強力黏液！這股黏液在接觸空氣的瞬間會迅速硬化，變成一張堅韌的「生化蜘蛛網」，把獵物死死黏在原地動彈不得，堪稱自然界最強的快乾膠射手。",
+            btn: "【探索建議 1：撞臉大搜查——誰是我的雙胞胎？】",
+            exp: "在野外看到天鵝絨蟲，十個人有九個會把牠誤認成「毛毛蟲」或「馬陸（千足蟲）」。但只要仔細觀察「腳」的構造，就能瞬間破解這個撞臉謎題！毛毛蟲通常只有前面幾對真足，後面則是沒有關節的腹足，身體摸起來比較軟爛或長滿刺毛；馬陸則擁有硬邦邦的外骨骼，而且每個體節都長了兩對細長的關節腳，受驚嚇時會捲成一顆蚊香球。反觀天鵝絨蟲，牠們的腳叫做「葉足」，是一對對圓滾滾、沒有關節、靠體內液壓支撐的肉質小短腿，走路時像是在地面上「蠕動滑行」，而且全身摸起來是乾燥且帶有絨毛感的，完全沒有昆蟲的硬殼。下次在潮濕的落葉堆裡發現多腳生物，不妨蹲下來看看牠的腳是不是像小氣球一樣胖嘟嘟的，這就是辨識天鵝絨蟲的獨家秘訣。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "棲息環境與地理分布",
+            a: "天鵝絨蟲是標準的「宅男」，牠們極度怕乾、怕曬，只住在地球上最潮濕、陰暗的角落。牠們的足跡遍布南半球的熱帶雨林與溫帶潮濕森林，包括中南美洲、非洲中部、東南亞、澳洲以及紐西蘭等地（台灣並沒有原生的天鵝絨蟲喔！）。牠們喜歡躲在腐爛的倒木底下、厚厚的落葉堆裡，或是潮濕的石頭縫隙中，對環境濕度的要求極高，只要空氣稍微乾燥，牠們就可能因為水分快速流失而脫水死亡。此外，牠們完全沒有季節性遷徙的習慣，一生幾乎都在同一片森林的幾平方公尺內度過。如果你想親眼目睹牠們的風采，最推薦前往哥斯大黎加的雲霧森林或紐西蘭的原始蕨類雨林，參加當地的夜間生態導覽，跟著專業嚮導拿著手電筒翻開潮濕的枯木，就有機會與這些遠古小精靈來場浪漫邂逅。",
+            btn: "【探索建議 2：尋寶路線圖——如果牠們住在台灣，會選哪裡？】",
+            exp: "雖然台灣沒有天鵝絨蟲的野生族群，但我們可以用「環境條件配對法」，幫牠們在台灣找幾個最理想的「虛擬度假勝地」！天鵝絨蟲需要終年高濕度、溫度適中、沒有劇烈日照，且擁有大量腐植質與枯木的原始森林環境。如果把這個條件套用到台灣地圖上，宜蘭的福山植物園、棲蘭神木區，或是新北烏來、坪林一帶的低海拔潮濕闊葉林，簡直就是為牠們量身打造的五星級飯店！這些地方終年雲霧繚繞、雨量充沛，地面覆蓋著厚實的落葉與長滿青苔的倒木。你下次去這些步道健行時，可以試著低頭觀察潮濕的朽木縫隙，雖然找不到天鵝絨蟲，但你一定會發現許多跟牠們生活習性一模一樣的鄰居，像是陸生渦蟲、扁背馬陸和各種潮蟲，感受一下迷你雨林生態系的奧妙。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "飲食習慣與覓食技巧",
+            a: "天鵝絨蟲是貨真價實的「純肉食性殺手」，專門捕食比自己體型小的無脊椎動物，像是蟋蟀、蜘蛛、等足類（潮蟲）、白蟻，甚至是小蝸牛。牠們最愛吃的美食是肉質飽滿的蟋蟀和蜘蛛，一頓大餐甚至可以吃下相當於自己體重一半的食物！由於天鵝絨蟲的視力極差，爬行速度又慢得像樹懶，牠們不可能靠追逐來抓獵物，而是演化出一套「遠距離狙擊＋化學溶解」的獨門獵殺技。當牠們用觸角偵測到獵物靠近時，會悄悄潛行到距離獵物約10到30公分處，接著迅速左右擺動頭部，噴出呈「Z字型」交錯的黏液網，瞬間將獵物五花大綁。制服獵物後，天鵝絨蟲會走上前，用嘴裡的鎌刀狀大顎咬破獵物的外殼，注入含有消化酵素的唾液，把獵物的內臟「融化」成一碗高蛋白肉湯，再像喝珍珠奶茶一樣把湯汁吸得一乾二淨，最後只留下一具空蕩蕩的乾癟外殼。",
+            btn: "【探索建議 3：仿生學實驗室——科學家從牠身上偷學了什麼？】",
+            exp: "天鵝絨蟲那招「噴射快乾膠」的超能力，不僅是獵食神器，更讓全球的材料科學家眼睛為之一亮！科學家發現，天鵝絨蟲噴出的黏液在體內時是液態的蛋白質溶液，但只要一離開身體、受到空氣中的剪應力拉扯，蛋白質分子就會在幾毫秒內自動組裝成堅固的奈米級纖維；更神奇的是，只要把這團硬化的黏液泡進水裡，它又會重新溶解變回液態，讓天鵝絨蟲可以把它吃下肚「回收再利用」，完全零浪費！這個特性啟發了現代醫學與環保工業的靈感。目前已有研究團隊正在模仿這種機制，開發可生物分解的環保強力膠，以及在手術中用來黏合人體組織、取代傳統縫線的生醫水凝膠。大自然演化了五億年的智慧，正悄悄變成未來醫院裡的救命科技。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "日常作息與特殊行為",
+            a: "天鵝絨蟲是標準的「夜貓子」，屬於嚴格的夜行性動物。白天陽光普照時，牠們會把身體蜷縮起來，死死躲在潮濕的腐木或泥土深處睡大覺，藉此躲避高溫與天敵，一天當中大約有超過16個小時都處於靜止休息的狀態。直到太陽下山、夜幕低垂、森林濕度升高後，牠們才會伸伸懶腰爬出來巡邏覓食。牠們有一個非常可愛的「反差萌」行為：雖然外表看起來像軟趴趴的蟲子，但牠們其實非常愛乾淨！每次噴射完黏液或吃完大餐後，天鵝絨蟲會花很多時間仔細「理毛」，用嘴巴一根一根地舔拭觸角和腳上殘留的黏液與灰塵，保持感官靈敏。此外，因為噴射黏液非常耗費能量，重新製造黏液需要好幾天的時間，所以當遇到威脅時，牠們通常會先選擇裝死或把頭藏在身體底下，不到萬不得已絕不輕易浪費寶貴的「子彈」。",
+            btn: "【探索建議 4：超時空旅遊指南——牠的「一天」與「一年」怎麼過？】",
+            exp: "如果我們把天鵝絨蟲的生活節奏拍成一部縮時紀錄片，你會發現牠們過著一種極致「佛系」的慢活人生。在牠們的「一天」裡，沒有通勤塞車、沒有社交焦慮，太陽出來就睡覺，太陽下山就出門散步找點心；如果昨晚吃了一頓飽飯，接下來整整一個禮拜牠們都可以繼續躺在朽木裡當「沙發馬鈴薯」，完全不需要出門工作。而在牠們的「一年」裡，季節的變化對牠們來說就是「乾季」與「雨季」的切換。遇到乾旱季節來臨時，牠們會鑽進更深的地下洞穴，進入類似休眠的「夏眠」狀態，把新陳代謝降到最低，靜靜等待第一場雨水的降臨。這種「有吃就吃、沒吃就睡、環境不好就躺平」的生存哲學，正是牠們能躲過地球多次大滅絕的終極秘訣。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "溝通方式與感官世界",
+            a: "如果你突然變身成一隻天鵝絨蟲，你會發現自己瞬間成了一個「大近視眼」兼「大聾子」！天鵝絨蟲頭上雖然有兩顆小小的單眼，但只能勉強分辨光線的明暗，眼中的世界就像隔著一層厚厚的毛玻璃，一片模糊；牠們也沒有耳朵，聽不到森林裡的鳥叫蟲鳴。那麼，牠們要怎麼在漆黑的雨林裡導航、找食物和交朋友呢？答案全靠那一對靈活擺動的觸角，以及遍布全身的化學與觸覺感受器！在牠們的感官世界裡，空氣中飄散的氣味、地面微弱的震動，就是最清晰的「3D立體地圖」。牠們透過釋放和偵測「費洛蒙（化學氣味）」來跟同伴溝通，告訴對方「這塊木頭是我的地盤」或是「我準備好要談戀愛了」。有些種類甚至會發展出階級制度，透過彼此觸碰觸角和身體的「推擠社交」來決定誰才是老大。",
+            btn: "【探索建議 5：感官模擬器——蒙上眼睛的森林冒險】",
+            exp: "想親身體驗天鵝絨蟲眼中的世界嗎？你可以在家裡做一個簡單又好玩的「感官剝奪小實驗」！找一個光線昏暗的房間，戴上眼罩和耳塞，完全關閉你的視覺與聽覺，接著試著只用雙手去摸索周圍的物體、用鼻子去聞空氣中的味道，找出一顆放在桌上的蘋果。你會立刻發現，當眼睛和耳朵派不上用場時，你指尖的觸覺和鼻子的嗅覺會瞬間變得異常敏銳——這就是天鵝絨蟲每天體驗世界的方式！對牠們而言，每一陣微風吹過皮膚的涼意、每一絲獵物留下的氣味分子，都是一部精彩絕倫的立體電影。透過這個小體驗，你也能更深刻體會，為什麼保持森林地表的乾淨與自然氣味，對這些靠嗅覺與觸覺維生的生物如此重要。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "戀愛、繁殖與育兒方式",
+            a: "天鵝絨蟲的戀愛方式充滿了戲劇張力，甚至有點「重口味」！牠們大多是多配偶制，沒有固定的伴侶，而不同種類的求偶與受精方式更是五花八門。最著名的一種「奇葩求愛法」，是雄蟲會把裝滿精子的「精包」直接黏在雌蟲的背部或身體任何部位的皮膚上！接著，雌蟲皮膚上的白血球會分解那塊表皮，讓精子直接穿透皮膚、游進體內完成受精，堪稱自然界最硬派的「皮下注射式戀愛」。在繁殖方式上，天鵝絨蟲也展現了驚人的多樣性，有的會產卵（卵生），有的則像哺乳類一樣直接生出活生生的小寶寶（胎生），甚至還有「胎盤」構造來輸送養分給胎兒！在育兒方面，大多數天鵝絨蟲媽媽屬於「放養派」，生完寶寶後就會各自離開，讓小寶寶自己去闖蕩江湖；但也有少數種類會展現母愛，媽媽會守護在卵或剛出生的小寶寶身邊，甚至與子女共享獵物。",
+            btn: "【探索建議 6：演化奇葩說——自然界還有誰用「皮膚」談戀愛？】",
+            exp: "天鵝絨蟲那招「把精包黏在皮膚上、讓精子穿皮而入」的受精方式，聽起來是不是很像科幻電影的情節？其實在動物界裡，這種不走尋常路的「創傷性受精（Traumatic Insemination）」還有其他幾位奇葩代表！最著名的就是令人聞風喪膽的臭蟲（床蝨），雄性臭蟲會直接用像針筒一樣的生殖器刺穿雌蟲的腹部外殼，把精子注入體腔內；另外，海蛞蝓和某些陸生渦蟲在交配時，也會上演激烈的「擊劍大戰」，雙方互相比拼誰能先把生殖器刺進對方的皮膚裡。雖然這些行為在人類眼中看起來既暴力又獵奇，但在演化上，這其實是雄性為了確保自己的基因能搶先一步抵達卵子、避免被其他競爭者取代所發展出的極端策略！\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "生命週期與成長變化",
+            a: "天鵝絨蟲寶寶剛出生時，完全就是父母的「迷你縮小版」，體長只有大約1到2公分，身體呈現半透明的乳白色，看起來就像是晶瑩剔透的果凍軟糖，非常可愛。牠們不像蝴蝶或甲蟲那樣需要經歷「變態」過程（從幼蟲結蛹變成成蟲），而是隨著年齡增長，每隔一段時間就會像蛇一樣「蛻皮」一次，每蛻一次皮，體型就會大一號，體色也會逐漸變深、變鮮豔，直到長出成蟲該有的華麗外衣。牠們在野外的平均壽命大約是3到6年，在無脊椎動物界算是相當長壽的了！不過，小天鵝絨蟲在成長過程中面臨的最大考驗，就是「脫水危機」與「大人的無情」。剛出生的寶寶皮膚非常薄，只要稍微離開潮濕的庇護所就會乾死；同時，由於某些種類的大人沒有親子識別能力，小寶寶一不小心還可能被飢餓的同類（甚至親生父母）誤當成點心吃掉！",
+            btn: "【探索建議 7：成長相簿對比——「小時候跟長大一模一樣」的家族成員】",
+            exp: "在自然界中，動物的成長主要分為「變態發育」（如毛毛蟲變蝴蝶、蝌蚪變青蛙）與「直接發育」（小時候就是大人的縮小版）。天鵝絨蟲屬於後者，牠們一出生就擁有跟爸媽一樣的十幾對小短腿和噴射黏液的超能力，只是尺寸小了好幾號。這種「等比例放大」的成長模式，在節肢動物與近親中其實很常見，例如蜘蛛、蠍子、蜈蚣和馬陸也都是這樣長大的！你可以試著把天鵝絨蟲寶寶的照片跟成蟲照片放在一起對比，除了顏色從半透明果凍色變成深邃的天鵝絨色之外，五官和身材比例幾乎零誤差。這種一出生就自帶全套求生裝備的成長策略，讓牠們不需要經歷脆弱的「蛹期」，能夠在危機四伏的森林底層立刻展開獨立生活。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "生態角色與天敵關係",
+            a: "在潮濕的森林底層生態系中，天鵝絨蟲扮演著不可或缺的「微型頂級掠食者」與「生態清道夫」角色。牠們每天辛勤地捕食各種小型昆蟲、蜘蛛與節肢動物，有效控制了森林底層無脊椎動物的數量，防止某些草食性昆蟲過度繁殖而啃光植物幼苗，是維持森林微生態平衡的重要守門員。不過，螳螂捕蟬，黃雀在後，天鵝絨蟲在食物鏈中也有不少天敵，包括鳥類、蜥蜴、青蛙、大型蜘蛛、蜈蚣，甚至是一些特別兇猛的行軍蟻。由於天鵝絨蟲沒有堅硬的外殼保護，行動又緩慢，一旦被天敵發現，除了噴射黏液試圖黏住對方的嘴巴或眼睛爭取逃跑時間外，幾乎沒有其他反擊能力。如果有一天森林裡的天鵝絨蟲全部消失了，不僅許多小型鳥類與兩棲類會少了一頓高蛋白大餐，森林底層的蟲蟲危機也可能會隨之失控。",
+            btn: "【探索建議 8：微觀生態系觀察——翻開一塊朽木的小宇宙】",
+            exp: "天鵝絨蟲的生存完全依賴森林地面上那些看似無用的「腐爛倒木」，而一塊朽木本身，其實就是一座熱鬧非凡的「微型生態都市」！在自然界中，樹木倒下並不是生命的終點，而是另一個循環的開始。真菌和細菌首先進駐分解木質素，接著引來白蟻、馬陸和潮蟲等「素食居民」啃食腐木，而天鵝絨蟲、蜈蚣和蜘蛛等「肉食警長」則隨後跟進，在這裡建立起完整的食物網。下次你去森林公園或郊山步道時，不妨找一塊倒在路邊、長滿青苔的枯木，輕輕觀察它表面的生態（記得觀察完要幫小動物把枯木蓋回去喔！），你就能親眼見證這個支撐起整座森林健康運轉的「底層微宇宙」。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "演化歷史與親戚關係",
+            a: "如果說大熊貓是動物界的活化石，那麼天鵝絨蟲簡直就是「活化石中的老祖宗」！牠們隸屬於一個非常古老且獨立的門類——有爪動物門（Onychophora）。根據化石紀錄，天鵝絨蟲的祖先早在5億多年前的寒武紀就已經出現在地球的海洋裡了（著名的「怪誕蟲 Hallucigenia」就是牠們的遠古表親），後來牠們成功登陸，並且在接下來的幾億年裡幾乎沒有改變過外型，見證了恐龍的興起與滅絕，堪稱地球演化的活見證！在演化樹上，牠們最親近的「遠房親戚」你絕對不陌生，就是所有擁有外骨骼和關節腳的節肢動物門（包括蝴蝶、螃蟹、蜘蛛、蜈蚣），以及擁有超強生命力的緩步動物門（水熊蟲）。科學家把這三個門合稱為「泛節肢動物」，而天鵝絨蟲就處於「軟體蠕蟲」演化成「硬殼節肢動物」的關鍵過渡位置上。",
+            btn: "【探索建議 9：遠古家族族譜——認識牠的傳奇表親「怪誕蟲」與「水熊蟲」】",
+            exp: "想要搞懂天鵝絨蟲在演化史上的地位，一定要認識牠的兩位傳奇親戚！第一位是活在五億年前寒武紀海洋裡的怪誕蟲（Hallucigenia），牠背上長滿了兩排尖銳的硬刺，底下長著肉質小短腿，當初科學家剛發現牠的化石時，甚至把牠的背和肚子上下顛倒拼錯了！經過最新研究才發現，怪誕蟲的爪子結構跟現代天鵝絨蟲一模一樣，證明牠就是天鵝絨蟲的直系老祖宗。第二位親戚則是現代顯微鏡下的明星——水熊蟲（緩步動物），牠同樣擁有胖嘟嘟的無關節小短腿，而且具備能抵抗外太空輻射、極端高低溫的「隱生」超能力。把天鵝絨蟲、怪誕蟲和水熊蟲擺在一起，就像是一張跨越五億年的家族大合照，完美展現了生命從海洋走向陸地的奇蹟。\n又學到了更多！接著讓我們看看講義的下一個問題吧！"
+          },
+          {
+            q: "人類文化與保育現況",
+            a: "由於天鵝絨蟲長年躲在陰暗的腐木底下，行蹤極度隱密，因此在人類的神話與文學中較少出現，但近年來牠們憑藉著獨特的絨毛質感與噴射黏液的絕技，成為自然紀錄片（如BBC《地球脈動》系列）與生物學家眼中的超級巨星，甚至有不少奇幻遊戲和動漫以牠們為原型設計出「噴絲巨獸」。然而，這位活過了五億年大風大浪的遠古居民，如今卻面臨前所未有的生存危機。由於牠們對濕度極度敏感、移動能力又差，熱帶雨林的濫墾濫伐、森林破碎化以及全球暖化帶來的乾旱，對牠們來說都是致命打擊——只要森林被砍掉一小塊，牠們就無法跨越乾燥的空地去尋找新家，只能原地滅絕。目前已有許多物種被列入IUCN紅皮書的受脅名單。雖然我們無法直接去雨林養天鵝絨蟲，但日常生活中減少碳排放、支持保育組織，就是守護這些遠古小精靈最實際的行動！",
+            btn: "【探索建議 10：公民科學家行動——在家也能參與的全球生態守護】",
+            exp: "保育珍稀動物不一定要親自飛到熱帶雨林，現代科技讓我們每個人都能在家成為「公民科學家」！你可以下載全球最大的自然觀察社群平台 iNaturalist，雖然你在台灣拍不到天鵝絨蟲，但你可以上傳你在住家附近公園、郊山拍到的任何昆蟲、蜘蛛、馬陸或蝸牛照片。這些看似平凡的紀錄，經過全球生物學家驗證後，都會匯入龐大的生物多樣性資料庫，幫助科學家追蹤氣候變遷對陸地無脊椎動物的影響。此外，下次購買木製家具、衛生紙或咖啡豆時，多花三秒鐘確認包裝上是否有 FSC（森林管理委員會） 或 雨林聯盟（Rainforest Alliance） 的小青蛙標章，你的每一次消費選擇，都在為遠方的天鵝絨蟲留住一塊潮濕的棲身之所。\n又學到了更多！"
+          }
+        ],
+        quiz: [
+          {
+            q: "1.關於天鵝絨蟲的「黏液噴射」超能力，下列敘述何者正確？",
+            opts: ["(A) 黏液是從牠腹部末端的絲囊噴射出來的", "(B) 黏液在體內時就是固態纖維，噴出後遇水會膨脹", "(C) 黏液在接觸空氣的瞬間會迅速硬化，形成網狀困住獵物", "(D) 牠們的體型跟一顆籃球差不多大，每次能噴出數十公尺遠"],
+            ans: 2
+          },
+          {
+            q: "2.如果一位生態攝影師想在野外拍攝「野生天鵝絨蟲」，下列哪一個旅遊行程最有機會達成目標？",
+            opts: ["(A) 夏季正午前往台灣陽明山國家公園的草原步道尋找", "(B) 參加哥斯大黎加雲霧森林的夜間導覽，翻找潮濕的腐爛倒木", "(C) 在秋季前往紐西蘭海岸線，等待牠們進行季節性大遷徙", "(D) 在非洲撒哈拉沙漠的岩石縫隙中尋找牠們的蹤跡"],
+            ans: 1
+          },
+          {
+            q: "3. 天鵝絨蟲在成功用黏液網制伏一隻蟋蟀後，接下來會如何享用這頓大餐？",
+            opts: ["(A) 直接用堅硬的牙齒將整隻蟋蟀嚼碎吞下肚", "(B) 呼叫附近的同伴一起前來分食獵物", "(C) 注入含有消化酵素的唾液將內臟融化，再像喝湯一樣吸食", "(D) 將獵物拖回地底巢穴風乾儲存，留到冬天再吃"],
+            ans: 2
+          },
+          {
+            q: "4.天鵝絨蟲在遇到天敵威脅時，通常會先選擇裝死或把頭藏起來，而不是立刻發射黏液攻擊，最主要的原因是什麼？",
+            opts: ["(A) 牠們視力太好，害怕黏液反光會吸引更多天敵", "(B) 黏液含有劇毒，噴射太多會讓自己中毒身亡", "(C) 噴射黏液極耗能量，重新製造需要好幾天，不能輕易浪費", "(D) 牠們一天要睡超過20個小時，醒來時通常處於無力狀態"],
+            ans: 2
+          },
+          {
+            q: "5.在漆黑的森林底層，視力極差且沒有耳朵的天鵝絨蟲，主要是依靠什麼方式來與同伴溝通及建立階級制度？",
+            opts: ["(A) 發出人類聽不到的超音波進行回聲定位", "(B) 透過體表絨毛折射月光，以閃爍頻率傳遞訊號", "(C) 釋放與偵測費洛蒙氣味，並透過觸碰觸角與身體推擠來社交", "(D) 敲擊枯木產生有節奏的鼓聲來宣示主權"],
+            ans: 2
+          },
+          {
+            q: "6.某些種類的天鵝絨蟲在交配時，會展現出極為特殊的受精方式，下列描述何者正確？",
+            opts: ["(A) 雄蟲會將精包直接黏在雌蟲皮膚上，讓精子穿透表皮游進體內", "(B) 雌雄雙方會築出精緻的落葉愛巢，共同輪流孵蛋", "(C) 雄蟲會捕捉一隻大蜘蛛作為求偶禮物，雌蟲吃飽後才願意交配", "(D) 所有種類的天鵝絨蟲都是卵生，且媽媽生完就會立刻死亡"],
+            ans: 0
+          },
+          {
+            q: "7.關於天鵝絨蟲從出生到成年的成長過程，下列敘述何者錯誤？",
+            opts: ["(A) 剛出生時體長約1到2公分，外觀就像半透明的乳白色果凍", "(B) 成長過程中不需要經歷「結蛹變態」，而是透過不斷蛻皮長大", "(C) 剛出生的寶寶面臨的最大危機之一是離開潮濕處導致脫水死亡", "(D) 成年天鵝絨蟲具備極強的護幼本能，絕不會誤食自己的同類寶寶"],
+            ans: 3
+          },
+          {
+            q: "8.在潮濕森林的微生態系統中，天鵝絨蟲主要扮演什麼樣的角色？",
+            opts: ["(A) 負責傳播開花植物花粉的授粉者", "(B) 捕食小型無脊椎動物、控制草食性昆蟲數量的微型掠食者", "(C) 分解大型動物屍體與落葉的純素食清道夫", "(D) 處於食物鏈最頂端，在森林裡完全沒有任何天敵"],
+            ans: 1
+          },
+          {
+            q: "9.在生物演化樹上，天鵝絨蟲處於「軟體蠕蟲」演化成「硬殼節肢動物」的關鍵過渡位置。下列哪一種現代生物是牠在演化樹上最親近的遠房親戚？",
+            opts: ["(A) 蚯蚓與水蛭", "(B) 蝸牛與章魚", "(C) 蝴蝶與水熊蟲", "(D) 海星與海膽"],
+            ans: 2
+          },
+          {
+            q: "10.為什麼「森林破碎化（森林被砍掉一小塊）」對天鵝絨蟲來說是致命的生存危機？",
+            opts: ["(A) 因為牠們必須在開闊的草地上進行集體求偶舞蹈", "(B) 因為牠們移動緩慢且極度怕乾，無法跨越乾燥空地去尋找新棲地", "(C) 因為森林砍伐會導致牠們的天敵老鷹數量暴增", "(D) 因為牠們只吃特定樹種的葉子，砍樹會讓牠們瞬間餓死"],
+            ans: 1
+          }
+        ],
+        bonus: [
+          {
+            q: "如果你在森林落葉堆裡發現一隻多腳小生物，要如何憑藉「腳的特徵」一眼認出牠是天鵝絨蟲，而不是馬陸或毛毛蟲？",
+            opts: ["(A) 天鵝絨蟲每個體節都長了兩對細長且有硬殼關節的腳", "(B) 天鵝絨蟲只有身體前半部有腳，後半部完全沒有腳", "(C) 天鵝絨蟲的腳是一對對圓滾滾、沒有關節、靠液壓支撐的肉質葉足", "(D) 天鵝絨蟲的腳末端長有吸盤，受驚嚇時會捲成一顆球"],
+            ans: 2
+          },
+          {
+            q: "根據文中的「環境條件配對法」，如果天鵝絨蟲住在台灣，下列哪個地點最適合牠們生存？",
+            opts: ["(A) 澎湖群島的玄武岩海岸", "(B) 墾丁國家公園的熱帶砂質海灘", "(C) 宜蘭福山植物園或新北烏來的潮濕闊葉林", "(D) 玉山主峰海拔3,900公尺以上的碎石坡"],
+            ans: 2
+          },
+          {
+            q: "科學家研究天鵝絨蟲的噴射黏液時，發現了哪項驚人的物理化學特性，進而啟發了生醫水凝膠的研發？",
+            opts: ["(A) 黏液必須在攝氏100度以上的高溫才能硬化", "(B) 硬化的黏液泡進水裡後會重新溶解變回液態，可回收再利用", "(C) 黏液具有強烈的導電性，可作為天然生物電池", "(D) 黏液一旦硬化就永遠無法被任何溶劑分解"],
+            ans: 1
+          },
+          {
+            q: "關於天鵝絨蟲在「乾季」來臨時的生存策略，下列描述何者正確？",
+            opts: ["(A) 牠們會成群結隊向水源地進行長途遷徙", "(B) 牠們會大量噴射黏液包覆全身，形成防水保護膜", "(C) 牠們會鑽進更深的地下洞穴進入「夏眠」，降低新陳代謝等待雨水", "(D) 牠們會改吃乾燥的樹皮與泥土來補充水分"],
+            ans: 2
+          },
+          {
+            q: "在文中提到的「感官剝奪小實驗」中，當你戴上眼罩和耳塞在房間裡尋找蘋果時，這主要是在模擬天鵝絨蟲的哪兩種核心感官？",
+            opts: ["(A) 聽覺與平衡感", "(B) 觸覺與嗅覺", "(C) 紅外線熱感應與磁場感應", "(D) 味覺與視覺"],
+            ans: 1
+          },
+          {
+            q: "天鵝絨蟲的「皮下注射式受精」在生物學上稱為「創傷性受精」。下列哪一種動物也具有類似的繁殖行為？",
+            opts: ["(A) 企鵝與信天翁", "(B) 臭蟲（床蝨）與海蛞蝓", "(C) 蜜蜂與螞蟻", "(D) 鮭魚與青蛙"],
+            ans: 1
+          },
+          {
+            q: "天鵝絨蟲一出生就自帶全套求生裝備，屬於「直接發育（等比例放大）」。下列哪一組動物的成長模式與天鵝絨蟲相同？",
+            opts: ["(A) 蝴蝶與獨角仙", "(B) 青蛙與蠑螈", "(C) 蜘蛛與蠍子", "(D) 蚊子與蒼蠅"],
+            ans: 2
+          },
+          {
+            q: "在森林裡的「腐爛倒木微宇宙」中，通常是哪一類生物最先「進駐」並負責分解倒木的木質素？",
+            opts: ["(A) 蜈蚣與蜘蛛", "(B) 真菌與細菌", "(C) 天鵝絨蟲與青蛙", "(D) 小型鳥類與蜥蜴"],
+            ans: 1
+          },
+          {
+            q: "活在五億年前寒武紀的「怪誕蟲（Hallucigenia）」，當年剛被科學家發現化石時曾鬧出什麼烏龍，後來又是靠什麼特徵確認牠是天鵝絨蟲的遠古表親？",
+            opts: ["(A) 曾被誤認成植物化石，後來發現牠體內有黏液腺", "(B) 曾被把背和肚子上下顛倒拼錯，後來發現牠的爪子結構與天鵝絨蟲相同", "(C) 曾被誤認成恐龍的幼體，後來發現牠有十二隻眼睛", "(D) 曾被誤認成外星生物，後來發現牠跟現代螃蟹基因完全相同"],
+            ans: 1
+          },
+          {
+            q: "身在台灣的我們，雖然在野外拍不到天鵝絨蟲，但可以透過購買印有哪一種標章的木製品或紙製品，來實質幫助守護熱帶雨林棲地？",
+            opts: ["(A) 節能標章與省水標章", "(B) FSC（森林管理委員會）或雨林聯盟標章", "(C) 碳足跡標籤與CAS優良農產品標章", "(D) 環保標章與綠建築標章"],
+            ans: 1
+          }
+        ]
+      }
+    };
+
+    const currentDataset = isVelvetWormTopic ? DATASETS.L : DATASETS.H;
+
+    // 16題動機量表題目
+    const motivationItems = [
+      "1.因為使用它進行學習任務很有趣",
+      "2.我是出於自己的利益而使用它進行學習任務",
+      "3.因為我應該要使用它進行學習任務",
+      "4.可能有個好的理由去使用它進行學習任務，但我個人想不出來",
+      "5.因為我覺得使用它進行學習任務很開心",
+      "6.因為我覺得使用它進行學習任務對我有好處",
+      "7.因為我必須使用它進行學習任務",
+      "8.我使用它進行學習任務但我不確定這是否值得",
+      "9.因為使用它進行學習任務很好玩",
+      "10.是我自己決定的",
+      "11.因為我沒其他選擇",
+      "12.我不知道；我不知道使用它進行學習任務能給我帶來甚麼",
+      "13.因為我使用它進行學習任務時感覺很好",
+      "14.因為我相信使用它進行學習任務對我很重要",
+      "15.因為我覺得我必須使用它進行學習任務",
+      "16.我使用它，但我不確定致力於使用它進行學習任務是件好事"
+    ];
+
+    // ==========================================
+    // 4. 通用導航與剪貼簿工具
+    // ==========================================
+    function goToPage(pageId) {
+      document.querySelectorAll(".page-container, .learning-wrapper").forEach(el => {
+        el.classList.add("hidden");
+      });
+      document.getElementById(pageId).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function copyText(text, btnElement) {
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = btnElement.innerText;
+        btnElement.innerText = "已複製！";
+        setTimeout(() => { btnElement.innerText = originalText; }, 1200);
+      }).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        const originalText = btnElement.innerText;
+        btnElement.innerText = "已複製！";
+        setTimeout(() => { btnElement.innerText = originalText; }, 1200);
+      });
+    }
+
+    // ==========================================
+    // 5. 指導語與受試者資料
+    // ==========================================
+    function saveParticipantInfoAndNext() {
+      const idVal = document.getElementById("input-participant-id").value.trim();
+      const emailVal = document.getElementById("input-participant-email").value.trim();
+      if (!idVal || !emailVal) {
+        alert("請先輸入「受試者代號」與「電子郵件」再繼續！");
+        return;
+      }
+      expData.participantId = idVal;
+      expData.participantEmail = emailVal;
+      goToPage("page-practice");
+    }
+
+    // ==========================================
+    // 6. 練習頁面邏輯
+    // ==========================================
+    function checkPracticeComplete() {
+      const val = document.getElementById("practice-answer").value.trim();
+      document.getElementById("btn-finish-practice").disabled = (val.length === 0);
+    }
+
+    function appendChatBubble(containerId, sender, text, options = {}) {
+      const container = document.getElementById(containerId);
+      const row = document.createElement("div");
+      row.className = `msg-row ${sender === "user" ? "msg-user" : "msg-ai"}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      if (sender === "ai" && !options.isThinking) {
+        const actions = document.createElement("div");
+        actions.className = "ai-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "btn-copy";
+        copyBtn.style.marginLeft = "0";
+        copyBtn.innerText = "複製回覆";
+        copyBtn.onclick = () => copyText(bubble.textContent, copyBtn);
+        actions.appendChild(copyBtn);
+
+        if (options.exploreBtnText && options.onExplore) {
+          const expBtn = document.createElement("button");
+          expBtn.className = "btn-explore";
+          expBtn.innerText = options.exploreBtnText;
+          expBtn.onclick = () => {
+            expBtn.classList.add("explored");
+            options.onExplore();
+          };
+          actions.appendChild(expBtn);
+        }
+        row.appendChild(actions);
+      }
+
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+      return row;
+    }
+
+    function sendPracticeChat() {
+      const inputEl = document.getElementById("practice-chat-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      appendChatBubble("practice-chat-messages", "user", text);
+      inputEl.value = "";
+
+      const thinkingRow = appendChatBubble("practice-chat-messages", "ai", "思考中…", { isThinking: true });
+
+      setTimeout(() => {
+        thinkingRow.remove();
+        if (text === practiceQuestion) {
+          appendChatBubble("practice-chat-messages", "ai", practiceAnswerText, {
+            exploreBtnText: practiceExploreBtnText,
+            onExplore: () => {
+              const expThinking = appendChatBubble("practice-chat-messages", "ai", "思考中…", { isThinking: true });
+              setTimeout(() => {
+                expThinking.remove();
+                appendChatBubble("practice-chat-messages", "ai", practiceExploreText);
+              }, 5000);
+            }
+          });
+        } else {
+          appendChatBubble("practice-chat-messages", "ai", "抱歉，請直接複製講義上的問題進行詢問。");
+        }
+      }, 5000);
+    }
+
+    // ==========================================
+    // 7. 操弄頁面與抽選結果頁面（依四組動態渲染）
+    // ==========================================
+    function enterManipulationPage() {
+      const textEl = document.getElementById("manipulation-text");
+      const topicName = currentDataset.topicTitle;
+
+      if (!isExtrinsicGroup) {
+        // IN-H 與 IN-L 操弄文本
+        textEl.textContent = `本研究使用的 AI 模型有三種：
+模型A：回覆生成速度最快
+模型B：回覆生成速度最慢（約是模型AI所需時間的2倍），但整體解說在邏輯及概念上的編排整合更順暢易懂
+模型C：回覆生成速度中等（約是模型AI所需時間的1.5倍），在解說生成時間與解說內容的易懂性也介於 A 與 B 之間
+ 
+你與AI將一起探索的主題為「${topicName}」
+ 
+請自由選擇你想一起進行探索學習的 AI 夥伴，選擇完成後將進入任務前測量表的填寫。`;
+        document.getElementById("manipulation-in-controls").classList.remove("hidden");
+        document.getElementById("manipulation-ex-controls").classList.add("hidden");
+      } else {
+        // EX-H 與 EX-L 操弄文本
+        textEl.textContent = `本研究使用的 AI 模型有三種：
+模型A：回覆生成速度最快
+模型B：回覆生成速度最慢（約是模型AI所需時間的2倍），但整體解說在邏輯及概念上的編排整合更順暢易懂
+模型C：回覆生成速度中等（約是模型AI所需時間的1.5倍），在解說生成時間與解說內容的易懂性也介於 A 與 B 之間
+ 
+你與AI將一起探索的主題為「${topicName}」
+ 
+我們會以隨機抽選方式決定你在接下來的學習任務中將使用的 AI 夥伴，請在下方的欄位依照你想選用的程度對各模型進行排名，排名靠前的 AI 夥伴有較高的機率被抽中，抽選完成後將進入任務前測量表的填寫。`;
+        document.getElementById("manipulation-in-controls").classList.add("hidden");
+        document.getElementById("manipulation-ex-controls").classList.remove("hidden");
+      }
+
+      goToPage("page-manipulation");
+    }
+
+    function submitInManipulation() {
+      expData.selectedModel = document.getElementById("select-ai-model").value;
+      goToPretest1();
+    }
+
+    function validateExRanking() {
+      const r1 = document.getElementById("rank-1").value;
+      const r2 = document.getElementById("rank-2").value;
+      const r3 = document.getElementById("rank-3").value;
+      const errEl = document.getElementById("ex-rank-error");
+      const btnEl = document.getElementById("btn-ex-lottery");
+
+      if (!r1 || !r2 || !r3) {
+        errEl.classList.add("hidden");
+        btnEl.disabled = true;
+        return;
+      }
+
+      const uniqueSet = new Set([r1, r2, r3]);
+      if (uniqueSet.size < 3) {
+        errEl.classList.remove("hidden");
+        btnEl.disabled = true;
+      } else {
+        errEl.classList.add("hidden");
+        btnEl.disabled = false;
+      }
+    }
+
+    function submitExManipulation() {
+      const r1 = document.getElementById("rank-1").value;
+      const r2 = document.getElementById("rank-2").value;
+      const r3 = document.getElementById("rank-3").value; // 最低順位
+
+      expData.modelRanking = `1:${r1} > 2:${r2} > 3:${r3}`;
+      expData.selectedModel = r3;
+
+      // 顯示抽選結果頁面（依最低順位顯示對應文字）
+      document.getElementById("lottery-result-text").textContent = `你被分配到使用的是${r3}`;
+      goToPage("page-lottery-result");
+    }
+
+    function goToPretest1() {
+      renderLikertScale("pretest-1-questions", motivationItems, "pre_m", checkPretest1);
+      goToPage("page-pretest-1");
+    }
+
+    // ==========================================
+    // 8. 前後測李克特量表生成與計算
+    // ==========================================
+    function renderLikertScale(containerId, questions, prefix, onChangeCallback) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      questions.forEach((qText, idx) => {
+        const div = document.createElement("div");
+        div.className = "likert-item";
+        let optionsHtml = "";
+        for (let i = 1; i <= 7; i++) {
+          optionsHtml += `
+            <label>
+              <input type="radio" name="${prefix}_${idx}" value="${i}" onchange="${onChangeCallback.name}()" />
+              <span>${i}</span>
+            </label>
+          `;
+        }
+        div.innerHTML = `
+          <div class="likert-question">${qText}</div>
+          <div class="likert-options">${optionsHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkAllAnswered(prefix, count, btnId) {
+      let allDone = true;
+      for (let i = 0; i < count; i++) {
+        if (!document.querySelector(`input[name="${prefix}_${i}"]:checked`)) {
+          allDone = false;
+          break;
+        }
+      }
+      document.getElementById(btnId).disabled = !allDone;
+    }
+
+    function getLikertValues(prefix, count) {
+      const vals = [];
+      for (let i = 0; i < count; i++) {
+        const checked = document.querySelector(`input[name="${prefix}_${i}"]:checked`);
+        vals.push(Number(checked.value));
+      }
+      return vals;
+    }
+
+    function avg(arr) {
+      return Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(4));
+    }
+
+    function checkPretest1() { checkAllAnswered("pre_m", 16, "btn-pretest-1-next"); }
+    function submitPretest1() {
+      const v = getLikertValues("pre_m", 16);
+      expData.preIntrinsic = avg([v[0], v[4], v[8], v[12]]);
+      expData.preIdentified = avg([v[1], v[5], v[9], v[13]]);
+      expData.preExternal = avg([v[2], v[6], v[10], v[14]]);
+      expData.preAmotivation = avg([v[3], v[7], v[11], v[15]]);
+
+      const pre2Items = [
+        "你對將探索的主題有多熟悉？（越高代表越熟悉）",
+        "你對將探索的主題多有興趣？（越高代表越有興趣）",
+        "你目前的心情如何？（越高代表心情越好）"
+      ];
+      renderLikertScale("pretest-2-questions", pre2Items, "pre_2", checkPretest2);
+      goToPage("page-pretest-2");
+    }
+
+    function checkPretest2() { checkAllAnswered("pre_2", 3, "btn-pretest-2-next"); }
+    function submitPretest2() {
+      const v = getLikertValues("pre_2", 3);
+      expData.familiarity = v[0];
+      expData.preInterest = v[1];
+      expData.preMood = v[2];
+
+      goToPage("page-connecting");
+      initFormalLearningHandout();
+      setTimeout(() => {
+        goToPage("page-learning");
+      }, 10000);
+    }
+
+    // ==========================================
+    // 9. 正式學習階段邏輯
+    // ==========================================
+    function initFormalLearningHandout() {
+      document.getElementById("formal-handout-title").textContent = currentDataset.handoutHeader;
+      const container = document.getElementById("formal-handout-list");
+      container.innerHTML = "";
+
+      currentDataset.topics.forEach((item, idx) => {
+        const block = document.createElement("div");
+        block.className = "handout-q-block";
+        block.innerHTML = `
+          <div class="handout-q-header">
+            <span>${idx + 1}. ${item.q}</span>
+            <button class="btn-copy" onclick="copyText('${item.q}', this)">複製問題</button>
+          </div>
+          <textarea id="formal-ans-${idx}" class="handout-textarea" placeholder="請根據 AI 的解說在此填寫答案..." oninput="checkFormalLearningComplete()"></textarea>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function checkFormalLearningComplete() {
+      let allFilled = true;
+      for (let i = 0; i < 10; i++) {
+        const val = document.getElementById(`formal-ans-${i}`).value.trim();
+        if (!val) {
+          allFilled = false;
+          break;
+        }
+      }
+      document.getElementById("btn-finish-learning").disabled = !allFilled;
+    }
+
+    function sendFormalChat() {
+      const inputEl = document.getElementById("formal-chat-input");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      appendChatBubble("formal-chat-messages", "user", text);
+      inputEl.value = "";
+
+      const thinkingRow = appendChatBubble("formal-chat-messages", "ai", "思考中…", { isThinking: true });
+      const topicIdx = currentDataset.topics.findIndex(t => t.q === text);
+
+      setTimeout(() => {
+        thinkingRow.remove();
+        if (topicIdx !== -1) {
+          const topic = currentDataset.topics[topicIdx];
+          appendChatBubble("formal-chat-messages", "ai", topic.a, {
+            exploreBtnText: topic.btn,
+            onExplore: () => {
+              exploredFlags[topicIdx] = true;
+              const expThinking = appendChatBubble("formal-chat-messages", "ai", "思考中…", { isThinking: true });
+              setTimeout(() => {
+                expThinking.remove();
+                appendChatBubble("formal-chat-messages", "ai", topic.exp);
+              }, 5000);
+            }
+          });
+        } else {
+          appendChatBubble("formal-chat-messages", "ai", "抱歉，請直接複製講義上有的問題進行詢問。");
+        }
+      }, 5000);
+    }
+
+    function finishFormalLearning() {
+      for (let i = 0; i < 10; i++) {
+        expData[`ans${i + 1}`] = document.getElementById(`formal-ans-${i}`).value.trim();
+      }
+      const clickedCount = exploredFlags.filter(Boolean).length;
+      expData.explorationBreadth = Math.round((clickedCount / 10) * 100) + "%";
+
+      startQuizPage();
+    }
+
+    // ==========================================
+    // 10. 測驗階段（含 10 分鐘倒數計時）
+    // ==========================================
+    let quizTimerInterval = null;
+
+    function startTimer(durationSeconds, displayId, onTimeout) {
+      let remaining = durationSeconds;
+      const displayEl = document.getElementById(displayId);
+
+      function updateDisplay() {
+        const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const secs = String(remaining % 60).padStart(2, "0");
+        displayEl.textContent = `剩餘時間：${mins}:${secs}`;
+      }
+      updateDisplay();
+
+      return setInterval(() => {
+        remaining--;
+        updateDisplay();
+        if (remaining <= 0) {
+          onTimeout();
+        }
+      }, 1000);
+    }
+
+    function startQuizPage() {
+      const container = document.getElementById("quiz-questions-container");
+      container.innerHTML = "";
+      currentDataset.quiz.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "mcq-item";
+        let optsHtml = "";
+        item.opts.forEach((optText, oIdx) => {
+          optsHtml += `
+            <label class="mcq-option">
+              <input type="radio" name="quiz_q_${idx}" value="${oIdx}" onchange="checkQuizComplete()" />
+              ${optText}
+            </label>
+          `;
+        });
+        div.innerHTML = `<div class="mcq-title">${item.q}</div>${optsHtml}`;
+        container.appendChild(div);
+      });
+
+      goToPage("page-quiz");
+      quizTimerInterval = startTimer(600, "quiz-timer", () => {
+        submitQuiz(true);
+      });
+    }
+
+    function checkQuizComplete() {
+      let allDone = true;
+      for (let i = 0; i < 10; i++) {
+        if (!document.querySelector(`input[name="quiz_q_${i}"]:checked`)) {
+          allDone = false;
+          break;
+        }
+      }
+      document.getElementById("btn-submit-quiz").disabled = !allDone;
+    }
+
+    function submitQuiz(isTimeout = false) {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+
+      let score = 100;
+      for (let i = 0; i < 10; i++) {
+        const checked = document.querySelector(`input[name="quiz_q_${i}"]:checked`);
+        if (!checked || Number(checked.value) !== currentDataset.quiz[i].ans) {
+          score -= 10;
+        }
+      }
+      expData.quizScore = Math.max(0, score);
+
+      renderLikertScale("posttest-1-questions", motivationItems, "post_m", checkPosttest1);
+      goToPage("page-posttest-1");
+    }
+
+    // ==========================================
+    // 11. 後測頁面一 & 後測頁面二
+    // ==========================================
+    function checkPosttest1() { checkAllAnswered("post_m", 16, "btn-posttest-1-next"); }
+    function submitPosttest1() {
+      const v = getLikertValues("post_m", 16);
+      expData.postIntrinsic = avg([v[0], v[4], v[8], v[12]]);
+      expData.postIdentified = avg([v[1], v[5], v[9], v[13]]);
+      expData.postExternal = avg([v[2], v[6], v[10], v[14]]);
+      expData.postAmotivation = avg([v[3], v[7], v[11], v[15]]);
+
+      const post2Items = [
+        "你對剛才探索的主題多有興趣？（越高代表越有興趣）",
+        "你目前的心情如何？（越高代表心情越好）",
+        "你後續有多大的程度會想再使用此AI模型進行學習探索？（越高代表越想）"
+      ];
+      renderLikertScale("posttest-2-questions", post2Items, "post_2", checkPosttest2);
+      goToPage("page-posttest-2");
+    }
+
+    function checkPosttest2() { checkAllAnswered("post_2", 3, "btn-posttest-2-next"); }
+    function submitPosttest2() {
+      const v = getLikertValues("post_2", 3);
+      expData.postInterest = v[0];
+      expData.postMood = v[1];
+      expData.postReuseIntention = v[2];
+
+      const hasExploredAny = exploredFlags.some(Boolean);
+      if (hasExploredAny) {
+        startBonusPage();
+      } else {
+        expData.bonusScore = "0%";
+        finishAndUploadData();
+      }
+    }
+
+    // ==========================================
+    // 12. Bonus Questions 頁面（含 10 分鐘倒數）
+    // ==========================================
+    let bonusTimerInterval = null;
+    let activeBonusIndices = [];
+
+    function startBonusPage() {
+      activeBonusIndices = [];
+      exploredFlags.forEach((flag, idx) => {
+        if (flag) activeBonusIndices.push(idx);
+      });
+
+      const container = document.getElementById("bonus-questions-container");
+      container.innerHTML = "";
+
+      activeBonusIndices.forEach((origIdx, displayIdx) => {
+        const item = currentDataset.bonus[origIdx];
+        const div = document.createElement("div");
+        div.className = "mcq-item";
+        let optsHtml = "";
+        item.opts.forEach((optText, oIdx) => {
+          optsHtml += `
+            <label class="mcq-option">
+              <input type="radio" name="bonus_q_${origIdx}" value="${oIdx}" onchange="checkBonusComplete()" />
+              ${optText}
+            </label>
+          `;
+        });
+        div.innerHTML = `<div class="mcq-title">${displayIdx + 1}. ${item.q}</div>${optsHtml}`;
+        container.appendChild(div);
+      });
+
+      goToPage("page-bonus");
+      bonusTimerInterval = startTimer(600, "bonus-timer", () => {
+        submitBonus(true);
+      });
+    }
+
+    function checkBonusComplete() {
+      let allDone = true;
+      for (const origIdx of activeBonusIndices) {
+        if (!document.querySelector(`input[name="bonus_q_${origIdx}"]:checked`)) {
+          allDone = false;
+          break;
+        }
+      }
+      document.getElementById("btn-submit-bonus").disabled = !allDone;
+    }
+
+    function submitBonus(isTimeout = false) {
+      if (bonusTimerInterval) {
+        clearInterval(bonusTimerInterval);
+        bonusTimerInterval = null;
+      }
+
+      let correctCount = 0;
+      for (const origIdx of activeBonusIndices) {
+        const checked = document.querySelector(`input[name="bonus_q_${origIdx}"]:checked`);
+        if (checked && Number(checked.value) === currentDataset.bonus[origIdx].ans) {
+          correctCount++;
+        }
+      }
+      const totalDisplayed = activeBonusIndices.length;
+      const pct = totalDisplayed > 0 ? Math.round((correctCount / totalDisplayed) * 100) : 0;
+      expData.bonusScore = pct + "%";
+
+      finishAndUploadData();
+    }
+
+    // ==========================================
+    // 13. 實驗結束與資料遠端上傳至 Google 試算表
+    // ==========================================
+    function finishAndUploadData() {
+      goToPage("page-end");
+      const statusEl = document.getElementById("upload-status");
+
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("請在這裡貼上")) {
+        statusEl.textContent = "（測試模式：尚未設定 Google Apps Script 網址，資料已暫存於瀏覽器 Console）";
+        console.log("實驗收集資料：", expData);
+        return;
+      }
+
+      fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(expData)
+      })
+      .then(() => {
+        statusEl.style.color = "#059669";
+        statusEl.textContent = "✓ 實驗資料已成功回傳並儲存！";
+      })
+      .catch(err => {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "資料回傳發生網路異常，請聯絡研究人員。";
+        console.error(err);
+      });
+    }
+  </script>
+</body>
+</html>
